@@ -10,11 +10,11 @@ first_half: str = "full"
 
 second_half: str = "moon"
 
-complete: str = first_half + " " + second_half
+complete: str = f"{first_half} {second_half}"
 
 score: float = 7.5
 
-result: str = f"{score} out of {ten}"
+result: str = str(score) + " out of " + str(ten)
 
 sum_numbers: int = 126 + 92
 
@@ -42,7 +42,7 @@ k, m, n = 10, 15, 20
 
 is_equal = a == b
 
-is_not_equal = c != d
+is_not_equal = c != d  # type: ignore
 
 is_greater = e > f
 
