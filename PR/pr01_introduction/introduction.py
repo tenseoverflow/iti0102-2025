@@ -1,4 +1,6 @@
-# Andmetüübid ja muutujad
+"""
+Introduction to Python programming.
+"""
 
 word: str = "spider"
 
@@ -16,7 +18,6 @@ score: float = 7.5
 
 result: str = f"{score} out of {ten}"
 
-# Matemaatilised tehted
 sum_numbers: int = 126 + 92
 
 difference: int = 34 - 90
@@ -33,7 +34,6 @@ remainder = 15 % 6
 
 average = (32 + 24) / 2
 
-## kontroll
 a, b = 45, 45
 c, d = 12, 6
 e, f = 100, 99
