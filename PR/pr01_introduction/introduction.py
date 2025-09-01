@@ -10,11 +10,11 @@ first_half: str = "full"
 
 second_half: str = "moon"
 
-complete: str = f"{first_half} {second_half}"
+complete = first_half + " " + second_half
 
 score: float = 7.5
 
-result: str = str(score) + " out of " + str(ten)
+result = str(score) + " out of " + str(ten)
 
 sum_numbers: int = 126 + 92
 
