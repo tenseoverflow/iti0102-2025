@@ -1,6 +1,4 @@
-"""
-Introduction to Python programming.
-"""
+"""Introduction to Python programming."""
 
 word: str = "spider"
 
@@ -12,7 +10,7 @@ first_half: str = "full"
 
 second_half: str = "moon"
 
-complete: str = first_half + second_half
+complete: str = first_half + " " + second_half
 
 score: float = 7.5
 
@@ -44,7 +42,7 @@ k, m, n = 10, 15, 20
 
 is_equal = a == b
 
-is_not_equal = c != d  # type: ignore
+is_not_equal = c != d
 
 is_greater = e > f
 
