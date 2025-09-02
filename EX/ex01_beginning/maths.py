@@ -103,4 +103,6 @@ output
 ects = int(input("Enter the amount of ECTS: "))
 weeks = int(input("Enter the number of weeks: "))
 
-print((ects * 26 / weeks) if weeks > 0 else -1)
+hours = (ects * 26 / weeks) if weeks > 0 else -1
+
+print(hours if hours > 168 else -1)

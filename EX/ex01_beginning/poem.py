@@ -21,8 +21,8 @@ objects = input()
 activity = input()
 
 print(
-    f"The sky is {color}, \
-Filled with {objects} so bright, \
-Let's go and {activity}, \
+    f"The sky is {color},\n\
+Filled with {objects} so bright,\n\
+Let's go and {activity},\n\
 From morning till night!"
 )
