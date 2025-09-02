@@ -105,4 +105,4 @@ weeks = int(input("Enter the number of weeks: "))
 
 hours = (ects * 26 / weeks) if weeks > 0 else -1
 
-print(hours if hours > 168 else -1)
+print(hours if hours < 168 else -1)

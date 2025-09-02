@@ -8,6 +8,6 @@ number_one = input("Enter a random number: ")
 
 number_two = input("Great! Now enter a second random number: ")
 
-sum = int(number_one) + int(number_two)
+sum = int(number_one) * int(number_two)
 
 print(f"{number_one} * {number_two} is {sum}")
