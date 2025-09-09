@@ -42,7 +42,6 @@ def sum_of_one_to_x(x: int) -> int:
     :param x: the upper limit (inclusive)
     :return: sum of numbers from 1 to x
     """
-
     return sum(range(x + 1))
 
 
