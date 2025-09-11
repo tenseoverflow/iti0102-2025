@@ -11,3 +11,6 @@ dependencies = [
     "pydocstring>=0.2.1",
     "ruff>=0.12.11",
 ]
+
+[tool.ruff.format]
+docstring-code-format = true
