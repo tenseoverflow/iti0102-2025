@@ -29,12 +29,15 @@ def control_number(encrypted_string: str) -> bool:
 
     numbers: list[str] = []
     for i in reversed(encrypted_string):
-        if i.isnumeric():
+        if i.isdigit():
             numbers.append(i)
         else:
             break
 
-    return True if int("".join(reversed(numbers))) == calc else False
+        if int("".join(reversed(numbers))) == calc:
+            return True
+
+    return False
 
 
 if __name__ == "__main__":
