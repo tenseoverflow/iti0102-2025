@@ -23,9 +23,9 @@ def control_number(encrypted_string: str) -> bool:
     for i in encrypted_string:
         if i.islower():
             calc += 1
-        elif i.isupper():
+        if i.isupper():
             calc += 2
-        elif i in ("?", "!", "@", "#"):
+        if i in ("?", "!", "@", "#"):
             calc += 5
 
     if encrypted_string[-2].isnumeric() and encrypted_string[-1].isnumeric():
