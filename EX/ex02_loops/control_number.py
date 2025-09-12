@@ -19,7 +19,6 @@ def control_number(encrypted_string: str) -> bool:
     :return: validation
     """
     calc: int = 0
-
     for i in encrypted_string:
         if i.islower():
             calc += 1
@@ -28,14 +27,14 @@ def control_number(encrypted_string: str) -> bool:
         if i in ("?", "!", "@", "#"):
             calc += 5
 
-    if encrypted_string[-2].isnumeric() and encrypted_string[-1].isnumeric():
-        num = int(encrypted_string[-2:])
-    elif encrypted_string[-1].isnumeric():
-        num = int(encrypted_string[-1])
-    else:
-        return False
+    numbers: list[str] = []
+    for i in reversed(encrypted_string):
+        if i.isnumeric():
+            numbers.append(i)
+        else:
+            break
 
-    return True if num == calc else False
+    return True if int("".join(reversed(numbers))) == calc else False
 
 
 if __name__ == "__main__":

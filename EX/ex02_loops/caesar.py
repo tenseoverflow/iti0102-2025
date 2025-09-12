@@ -24,11 +24,11 @@ def encode(message: str, shift: int) -> str:
     :param shift: shift for encoding
     :return: encoded message
     """
-    bits: list[int] = [ord(letter) for letter in message]
+    bits: list[int] = [ord(letter.lower()) for letter in message]
 
     the_shift: list[int] = []
     for number in bits:
-        if number not in range(96, 122):
+        if number not in range(97, 123):
             the_shift.append(number)
         elif number + shift > 122:
             excess = (number + shift) - 122
@@ -37,8 +37,6 @@ def encode(message: str, shift: int) -> str:
         else:
             the_shift.append(number + shift)
             # the_shift.append((((number - 97) + shift) % 26) + 97) possible variant
-
-    print(the_shift)
 
     return "".join(chr(i) for i in the_shift)
 
@@ -51,3 +49,4 @@ if __name__ == "__main__":
     print(
         encode("the quick brown fox jumps over the lazy dog.", 7)
     )  # -> aol xbpjr iyvdu mve qbtwz vcly aol shgf kvn.
+    print(encode("abcdefghijklmnopqrstuvwxyz", 2))

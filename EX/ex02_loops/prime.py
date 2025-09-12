@@ -21,7 +21,7 @@ def is_prime_number(number: int) -> bool:
     # ohh so elegant, aga copilot näitas selle ette kui küsisin all()-i kohta, mitte ei vihjanud mulle chatis ;(
     # return all(number % i != 0 for i in range(2, number))
 
-    return True if number != 0 else False
+    return True if number not in (0, 1) else False
 
 
 if __name__ == "__main__":
@@ -31,3 +31,4 @@ if __name__ == "__main__":
     print(is_prime_number(4))  # -> False
     print(is_prime_number(7))  # -> True
     print(is_prime_number(88))  # -> False
+    print(is_prime_number(0))
