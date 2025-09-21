@@ -68,9 +68,9 @@ def is_different_from_old_password(old_pass: str, new_pass: str) -> bool:
     :param new_pass: The new password
     :return: True if the new password is different enough, False otherwise
     """
-    from math import floor
+    from math import ceil
 
-    half_length = floor(len(new_pass) / 2)
+    half_length = ceil(len(new_pass) / 2)
 
     for i in range(half_length):
         if (
