@@ -74,8 +74,8 @@ def is_different_from_old_password(old_pass: str, new_pass: str) -> bool:
 
     for i in range(half_length):
         if (
-            new_pass[i : i + half_length] in old_pass
-            or new_pass[i : i + half_length] in old_pass[::-1]
+            new_pass.lower()[i : i + half_length] in old_pass.lower()
+            or new_pass.lower()[i : i + half_length] in old_pass.lower()[::-1]
         ):
             return False
 
