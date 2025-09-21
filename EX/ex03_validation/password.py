@@ -40,12 +40,7 @@ def includes_special(password: str) -> bool:
     :return: True if the password contains at least one special character, False otherwise
     """
     for i in password:
-        if (
-            ord(i) not in range(65, 91)
-            and ord(i) not in range(97, 123)
-            and not i.isdigit()
-            and i != ""
-        ):
+        if not i.isalpha() and not i.isdigit() and i != "":
             return True
 
     return False
@@ -73,12 +68,16 @@ def is_different_from_old_password(old_pass: str, new_pass: str) -> bool:
     :param new_pass: The new password
     :return: True if the new password is different enough, False otherwise
     """
-    old_pass_length = len(old_pass)
+    from math import floor
 
-    for i in range(old_pass_length):
-        for y in range(old_pass_length // 2, old_pass_length):
-            if old_pass[i:-y] in new_pass or old_pass[i:-y] in new_pass[::-1]:
-                return False
+    half_length = floor(len(new_pass) / 2)
+
+    for i in range(half_length):
+        if (
+            new_pass[i : i + half_length] in old_pass
+            or new_pass[i : i + half_length] in old_pass[::-1]
+        ):
+            return False
 
     return True
 
