@@ -20,7 +20,7 @@ def is_valid_username(email: str) -> bool:
     :return bool: _description_
     """
     for i in "@".join(email.split("@")[0:-1]):
-        if not i.isalpha() and ord(i) != 46:
+        if not i.isalpha() and not i.isdigit() and ord(i) != 46:
             return False
 
     return True
@@ -62,13 +62,6 @@ def is_valid_email_address(email: str) -> bool:
     :return bool: _description_
     """
     return has_at_symbol(email) and is_valid_username(email) and is_valid_domain(email)
-
-
-# is_valid_email_address = (
-#     lambda email: has_at_symbol(email)
-#     and is_valid_username(email)
-#     and is_valid_domain(email)
-# )
 
 
 def create_email_address(domain: str, user: str) -> str:
