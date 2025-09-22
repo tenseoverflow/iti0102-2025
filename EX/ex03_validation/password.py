@@ -72,11 +72,8 @@ def is_different_from_old_password(old_pass: str, new_pass: str) -> bool:
 
     half_length = ceil(len(new_pass) / 2)
 
-    for i in range(half_length):
-        if (
-            new_pass.lower()[i : i + half_length] in old_pass.lower()
-            or new_pass.lower()[i : i + half_length] in old_pass.lower()[::-1]
-        ):
+    for i in range(len(new_pass) - half_length + 1):
+        if new_pass.lower()[i : i + half_length] in old_pass.lower() or new_pass.lower()[i : i + half_length] in old_pass.lower()[::-1]:
             return False
 
     return True
@@ -141,9 +138,7 @@ def is_birthday_in_password(password: str, birthdate: str) -> bool:
     return False
 
 
-def is_password_valid(
-    new_password: str, old_password: str, name: str, birthdate: str
-) -> bool:
+def is_password_valid(new_password: str, old_password: str, name: str, birthdate: str) -> bool:
     """
     Check whether the given password is valid.
 
@@ -176,11 +171,7 @@ if __name__ == "__main__":
     print("Password length validation:")
     print(is_correct_length("kascnewi3r34t"))  # -> True
     print(is_correct_length("%df#S1"))  # -> False
-    print(
-        is_correct_length(
-            "kascn¤e%wi3r34tkj*bö ihvlc&?¤kfxyzsr<eq 3454566FGHJOI*UYUF& %¤##&TTRq6"
-        )
-    )  # -> False
+    print(is_correct_length("kascn¤e%wi3r34tkj*bö ihvlc&?¤kfxyzsr<eq 3454566FGHJOI*UYUF& %¤##&TTRq6"))  # -> False
 
     print("\nPassword has at least one uppercase letter validation:")
     print(includes_uppercase("Defwefwevwe"))  # -> True
@@ -202,6 +193,7 @@ if __name__ == "__main__":
 
     print("\nNew password is different from the old one validation:")
     print(is_different_from_old_password("õunamoos", "maasikamoos"))  # -> True
+    print(is_different_from_old_password("maasikamoos", "õunamoos"))
     print(is_different_from_old_password("olevsulev67", "ämblikmees18"))  # -> True
     print(is_different_from_old_password("seinav2rv", "seinakapp"))  # -> False
     print(is_different_from_old_password("merineitsi99", "mereneitsi11"))  # -> False
@@ -226,11 +218,5 @@ if __name__ == "__main__":
     print(is_birthday_in_password("23ddccw%&1", "30.04.2023"))  # -> True
 
     print("\nPassword is completely validated:")
-    print(
-        is_password_valid("k45aLK%1", "SunsetBeach2022!", "Marek Põõsas", "26.06.2003")
-    )  # -> True
-    print(
-        is_password_valid(
-            "keramRTYUY2003RDSCF.", "PurpleDragon42*", "Marek Põõsas", "12.04.2003"
-        )
-    )  # -> False
+    print(is_password_valid("k45aLK%1", "SunsetBeach2022!", "Marek Põõsas", "26.06.2003"))  # -> True
+    print(is_password_valid("keramRTYUY2003RDSCF.", "PurpleDragon42*", "Marek Põõsas", "12.04.2003"))  # -> False
