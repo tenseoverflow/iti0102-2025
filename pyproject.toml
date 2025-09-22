@@ -14,5 +14,3 @@ dependencies = [
 
 [tool.ruff.format]
 docstring-code-format = true
-[tool.ruff]
-line-length = 150
