@@ -11,7 +11,7 @@ def list_of_phones(all_phones: str) -> list:
     Example:
         "Google Pixel,Honor Magic5,Google Pixel" => ["Google Pixel', 'Honor Magic5', 'Google Pixel"]
     """
-    return all_phones.split(",")
+    return all_phones.rstrip(",").split(",") if all_phones != "" else []
 
 
 def phone_brands(all_phones: str) -> list:
@@ -23,7 +23,7 @@ def phone_brands(all_phones: str) -> list:
     Example:
         ("Google Pixel,Google Pixel 2,Samsung Galaxy") == ["Google, Samsung"]
     """
-    return [set(i[0] for i in all_phones.split(","))]
+    return list(dict.fromkeys(i.split()[0] for i in list_of_phones(all_phones)))
 
 
 def phone_models(all_phones: str) -> list:
@@ -35,7 +35,13 @@ def phone_models(all_phones: str) -> list:
     Example:
         (Samsung Galaxy S23,IPhone 14 Pro Max) =>['Galaxy S23', '14 Pro Max']
     """
-    return [set(i[1::] for i in all_phones.split(","))]
+    return list(
+        dict.fromkeys(
+            " ".join(i.split()[1::])
+            for i in list_of_phones(all_phones)
+            if len(i.split()) > 1
+        )
+    )
 
 
 def model_and_brand_tuple(all_phones: str) -> tuple:
@@ -46,10 +52,7 @@ def model_and_brand_tuple(all_phones: str) -> tuple:
         "Google Pixel,Honor Magic5,Samsung Galaxy S23"
         => (("Google", "Honor", "Samsung"), ("Pixel", "Magic5", "Galaxy S23"))
     """
-    return (
-        set(i[0] for i in all_phones.split(",")),
-        set(i[1::] for i in all_phones.split(",")),
-    )
+    return (tuple(phone_brands(all_phones)), tuple(phone_models(all_phones)))
 
 
 def search_by_brand(all_phones: str, brand: str) -> list:
@@ -63,7 +66,7 @@ def search_by_brand(all_phones: str, brand: str) -> list:
         brand: "IPhone" or "IPHONE"
         result: ['IPhone 14', 'iphone 7', 'IPHONE 11 Pro', 'IPhone 14']
     """
-    return []
+    return [*filter(lambda x: brand.lower() in x.lower(), list_of_phones(all_phones))]
 
 
 def search_by_model(all_phones: str, model: str) -> list:
@@ -77,4 +80,4 @@ def search_by_model(all_phones: str, model: str) -> list:
         model: "Pro" or "pro"
         result: ["IPhone 12 Pro", "IPhone 14 pro Max"].
     """
-    return []
+    return [*filter(lambda x: model.lower() in x.lower(), list_of_phones(all_phones))]
