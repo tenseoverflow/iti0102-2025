@@ -85,5 +85,7 @@ def search_by_model(all_phones: str, model: str) -> list:
     """
     # return [*filter(lambda x: model.lower() in x.lower(), list_of_phones(all_phones))]
     return [
-        i for i in list_of_phones(all_phones) if i.split()[1].lower() == model.lower()
+        i
+        for i in list_of_phones(all_phones)
+        if model.lower() in " ".join(i.split()[1:]).lower()
     ]
