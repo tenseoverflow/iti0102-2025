@@ -31,6 +31,9 @@ def highest_quantity_brand(phones: list[tuple]) -> str:
     for i in phones:
         quantities.append(sum(i[2]))
 
+    if quantities == []:
+        return ""
+
     return phones[quantities.index(max(quantities))][0]
 
 
