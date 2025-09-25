@@ -66,7 +66,10 @@ def search_by_brand(all_phones: str, brand: str) -> list:
         brand: "IPhone" or "IPHONE"
         result: ['IPhone 14', 'iphone 7', 'IPHONE 11 Pro', 'IPhone 14']
     """
-    return [*filter(lambda x: brand.lower() in x.lower(), list_of_phones(all_phones))]
+    # return [*filter(lambda x: brand.lower() in x.lower(), list_of_phones(all_phones))]
+    return [
+        i for i in list_of_phones(all_phones) if i.split()[0].lower() == brand.lower()
+    ]
 
 
 def search_by_model(all_phones: str, model: str) -> list:
@@ -80,4 +83,7 @@ def search_by_model(all_phones: str, model: str) -> list:
         model: "Pro" or "pro"
         result: ["IPhone 12 Pro", "IPhone 14 pro Max"].
     """
-    return [*filter(lambda x: model.lower() in x.lower(), list_of_phones(all_phones))]
+    # return [*filter(lambda x: model.lower() in x.lower(), list_of_phones(all_phones))]
+    return [
+        i for i in list_of_phones(all_phones) if i.split()[1].lower() == model.lower()
+    ]
