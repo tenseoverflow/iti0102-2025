@@ -85,7 +85,9 @@ def search_by_model(all_phones: str, model: str) -> list:
     """
     # return [*filter(lambda x: model.lower() in x.lower(), list_of_phones(all_phones))]
     return [
-        i
-        for i in list_of_phones(all_phones)
-        if model.lower() in " ".join(i.split()[1:]).lower()
+        i for i in list_of_phones(all_phones) if model.lower() in i.lower().split()[1::]
     ]
+
+
+if __name__ == "__main__":
+    print(search_by_model("IPhone X,IPhone 12 Pro,IPhone 14 pro Max", "Pro"))
