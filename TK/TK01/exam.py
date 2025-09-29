@@ -97,9 +97,8 @@ def most_popular_age(ages: list):
 
     highest = 0
     for i in popular:
-        if ages[highest] <= popular[i]:
-            print(i, popular[i])
-            print(ages[highest])
+        if popular[highest] <= popular[i]:
+            print(highest)
             highest = i
 
     return ages[highest]
@@ -125,9 +124,14 @@ def shift_string(s: str, n: int) -> str:
     :param n: The number of positions to shift. Positive = right, negative = left.
     :return: The shifted string.
     """
-    list_of_s = s.split("")
-    for i in list_of_s:
+    temp = []
+    for i in range(len(s)):
+        if (i + n) >= len(s):
+            temp.append(s[i + n - len(s)])
+        else:
+            temp.append(s[i + n])
 
+    return "".join(temp)
 
 
 if __name__ == "__main__":
