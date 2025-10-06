@@ -100,7 +100,9 @@ def remove_students_below_threshold(student_scores: dict) -> dict:
         remove_students_below_threshold({"Mati": 2, "Karin": 5, "Raivo": 1})
         -> {"Mati": 2, "Karin": 5}
     """
-    pass
+    for i in student_scores:
+        if student_scores[i] < 2:
+            del student_scores[i]
 
 
 if __name__ == "__main__":
