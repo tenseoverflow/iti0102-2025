@@ -1,10 +1,13 @@
-"""Tests for airport.py"""
+"""Tests for airport.py."""
 
 import airport
 
 
 # dest and time
 def test_dest_and_times_basic():
+    """
+    Test.
+    """
     assert airport.destinations_and_times(
         [
             "Tallinn,08:00,01h30m,OWL1234",
@@ -23,11 +26,17 @@ def test_dest_and_times_basic():
 
 
 def test_dest_and_times_empty():
+    """
+    Test.
+    """
     assert airport.destinations_and_times([]) == {}
 
 
 # sort dict values
 def test_sort_dict_values_basic():
+    """
+    Test.
+    """
     assert airport.sort_dict_values(
         {"Tallinn": ["10:00", "09:00"], "Helsinki": ["10:35"]}
     ) == {"Tallinn": ["09:00", "10:00"], "Helsinki": ["10:35"]}
