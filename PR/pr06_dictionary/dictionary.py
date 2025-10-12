@@ -37,7 +37,7 @@ def find_intersection(set_a: set, set_b: set, set_c: set) -> set:
 
 def get_sum_of_numbers(set_a: set) -> int:
     """Return a sum of all numbers from a given set except the minimum and maximum element."""
-    return sum(set_a) - min(set_a) - max(set_a)
+    return sum(set_a) - min(set_a) - max(set_a) if len(set_a) > 2 else 0
 
 
 def find_sum_of_max_and_min(set_a: set, set_b: set):
@@ -47,7 +47,7 @@ def find_sum_of_max_and_min(set_a: set, set_b: set):
     Example:
         find_sum_of_max_and_min({1, 2, 3, 4, 5}, {1, 3, 9}) => 11  # (2 + 9)
     """
-    return min(set_a ^ set_b) + max(set_a ^ set_b)
+    return min(set_a ^ set_b) + max(set_a ^ set_b) if set_a ^ set_b else 0
 
 
 def count_grades(student_scores: dict) -> dict:
@@ -101,7 +101,7 @@ def calculate_and_update_course_grades(all_grades: dict, course_grades: dict) ->
     for i in all_grades:
         all_grades[i].append(course_grades[i])
 
-        all_grades[i] = sum(all_grades[i]) / len(all_grades[i])
+        all_grades[i] = round(sum(all_grades[i]) / len(all_grades[i]))
 
     return all_grades
 
