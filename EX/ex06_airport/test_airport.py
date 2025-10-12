@@ -1,0 +1,41 @@
+"""Tests for airport.py"""
+
+import airport
+
+
+# dest and time
+def test_dest_and_times_basic():
+    assert airport.destinations_and_times(
+        [
+            "Tallinn,08:00,01h30m,OWL1234",
+            "Helsinki,10:35,01h00m,BHM5678",
+            "Tallinn,09:00,01h30m,OWL1235",
+        ]
+    ) == {"Tallinn": ["08:00", "09:00"], "Helsinki": ["10:35"]}
+
+    assert airport.destinations_and_times(
+        [
+            "Tallinn,12:00,01h30m,OWL1234",
+            "Helsinki,10:35,01h00m,BHM5678",
+            "Berlin,09:00,01h30m,OWL1235",
+        ]
+    ) == {"Tallinn": ["12:00"], "Helsinki": ["10:35"], "Berlin": ["09:00"]}
+
+
+def test_dest_and_times_empty():
+    assert airport.destinations_and_times([]) == {}
+
+
+# sort dict values
+def test_sort_dict_values_basic():
+    assert airport.sort_dict_values(
+        {"Tallinn": ["10:00", "09:00"], "Helsinki": ["10:35"]}
+    ) == {"Tallinn": ["09:00", "10:00"], "Helsinki": ["10:35"]}
+
+
+# flight to dest
+
+# flights schedule
+# dest list
+# airline operating
+# dest by airline

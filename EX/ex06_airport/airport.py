@@ -73,7 +73,7 @@ def flights_to_destination(flights: list, destination: str) -> list:
     """
     dest_times = sort_dict_values(destinations_and_times(flights))
 
-    return list(dest_times.values())
+    return list(dest_times.values()) if dest_times.get(destination) else []
 
 
 def flights_schedule(flights: list) -> dict:
