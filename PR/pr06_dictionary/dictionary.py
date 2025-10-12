@@ -22,7 +22,7 @@ def is_possible_to_make_word(set_a: set, set_b: set, word: str) -> bool:
     Returns:
         bool: True if the word can be formed, False otherwise.
     """
-    pass
+    return all(map(lambda i: i in set_a | set_b, word))
 
 
 def find_intersection(set_a: set, set_b: set, set_c: set) -> set:
@@ -32,12 +32,12 @@ def find_intersection(set_a: set, set_b: set, set_c: set) -> set:
     Example:
         find_intersection({6, 7, 9, 1}, {1, 2, 9}, {1, 3, 6}) => {9}
     """
-    pass
+    return set(set_a & set_b - set_c)
 
 
 def get_sum_of_numbers(set_a: set) -> int:
     """Return a sum of all numbers from a given set except the minimum and maximum element."""
-    pass
+    return sum(set_a) - min(set_a) - max(set_a)
 
 
 def find_sum_of_max_and_min(set_a: set, set_b: set):
@@ -47,7 +47,7 @@ def find_sum_of_max_and_min(set_a: set, set_b: set):
     Example:
         find_sum_of_max_and_min({1, 2, 3, 4, 5}, {1, 3, 9}) => 11  # (2 + 9)
     """
-    pass
+    return min(set_a ^ set_b) + max(set_a ^ set_b)
 
 
 def count_grades(student_scores: dict) -> dict:
@@ -57,7 +57,14 @@ def count_grades(student_scores: dict) -> dict:
     Example:
         count_grades({"Mati": 5, "Karin": 5, "Raivo": 3}) -> {5: 2, 3: 1}
     """
-    pass
+    temp = {}
+    for i in student_scores.values():
+        if i not in temp:
+            temp[i] = 1
+        else:
+            temp[i] += 1
+
+    return temp
 
 
 def can_buy_all_items(amount_of_money: float, items: dict) -> bool:
@@ -68,7 +75,7 @@ def can_buy_all_items(amount_of_money: float, items: dict) -> bool:
         can_buy_all_items(3.5, {"bread": 1.5, "milk": 1, "eggs": 1, "apple": 0.15})
         => False  # Total cost is 3.65
     """
-    pass
+    return amount_of_money > sum(items.values())
 
 
 def add_odd_length_items(shopping_items: dict) -> dict:
@@ -79,7 +86,9 @@ def add_odd_length_items(shopping_items: dict) -> dict:
         add_odd_length_items({"Mari": ["Milk", "Biscuits"], "Meelis": ["Water"]})
         -> {"Meelis": ["Water"]}
     """
-    pass
+    return {
+        i: shopping_items[i] for i in shopping_items if len(shopping_items[i]) % 2 != 0
+    }
 
 
 def calculate_and_update_course_grades(all_grades: dict, course_grades: dict) -> dict:
@@ -89,7 +98,12 @@ def calculate_and_update_course_grades(all_grades: dict, course_grades: dict) ->
     Example:
         calculate_and_update_course_grades({"Mati": [1, 3, 3, 5]}, {"Mati": 2}) -> {"Mati": 3}
     """
-    pass
+    for i in all_grades:
+        all_grades[i].append(course_grades[i])
+
+        all_grades[i] = sum(all_grades[i]) / len(all_grades[i])
+
+    return all_grades
 
 
 def remove_students_below_threshold(student_scores: dict) -> dict:
@@ -100,9 +114,12 @@ def remove_students_below_threshold(student_scores: dict) -> dict:
         remove_students_below_threshold({"Mati": 2, "Karin": 5, "Raivo": 1})
         -> {"Mati": 2, "Karin": 5}
     """
+    temp = {}
     for i in student_scores:
-        if student_scores[i] < 2:
-            del student_scores[i]
+        if student_scores[i] >= 2:
+            temp.update({i: student_scores[i]})
+
+    return temp
 
 
 if __name__ == "__main__":
