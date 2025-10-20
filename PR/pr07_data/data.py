@@ -14,7 +14,7 @@ def find_words(text: str) -> list:
     :param text: given string to find words from
     :return: list of words found in given string
     """
-    return re.findall(r"[A-Z][a-z]+", text)
+    return re.findall(r"[A-ZÖÄÜÕ][a-zöäüõ]+", text)
 
 
 def find_words_with_vowels(text: str) -> list:
@@ -28,7 +28,7 @@ def find_words_with_vowels(text: str) -> list:
     :param text: given string to find words from
     :return: list of words that start with a vowel found in given string
     """
-    return re.findall(r"[AEIOUÕÖÄÜ][a-z]+", text)
+    return re.findall(r"[AEIOUÕÄÖÜ][a-zöäüõ]+", text)
 
 
 def replace_vowels_with_x(text: str) -> str:
@@ -69,7 +69,7 @@ def words_before_comma(text: str) -> list:
     :param text: given string to find words from
     :return: list of words that are immediately followed by a comma
     """
-    return re.findall(r"[^\s],\s(\w+)", text)
+    return re.findall(r"(\w+),", text)
 
 
 def split_string_into_words(text: str) -> list:
@@ -80,7 +80,7 @@ def split_string_into_words(text: str) -> list:
     :param text: The input string.
     :return: A list of words from the input string.
     """
-    return re.split(r"\s+", text)
+    return re.split(r"\s+", text) if text else []
 
 
 if __name__ == "__main__":
