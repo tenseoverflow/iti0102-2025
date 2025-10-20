@@ -14,7 +14,7 @@ def find_words(text: str) -> list:
     :param text: given string to find words from
     :return: list of words found in given string
     """
-    return re.findall(r"[A-Z]\w+", text)
+    return re.findall(r"[A-Z][a-z]+", text)
 
 
 def find_words_with_vowels(text: str) -> list:
@@ -28,7 +28,7 @@ def find_words_with_vowels(text: str) -> list:
     :param text: given string to find words from
     :return: list of words that start with a vowel found in given string
     """
-    return re.findall(r"[AEIOUÕÖÄÜ]\w+", text)
+    return re.findall(r"[AEIOUÕÖÄÜ][a-z]+", text)
 
 
 def replace_vowels_with_x(text: str) -> str:
