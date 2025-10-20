@@ -70,7 +70,7 @@ def find_phone_numbers(text: str) -> dict:
     :param text: given string to find phone numbers from
     :return: dict containing the numbers
     """
-    telefoninumbrid = re.findall(r"(\+\d{3})(\d{7,8}\b)|(\d{7,8}\b)", text)
+    telefoninumbrid = re.findall(r"(\+\d{3})\s?(\d{7,8}\b)|(\d{7,8}\b)", text)
 
     numbrid = {}
     for i in telefoninumbrid:
