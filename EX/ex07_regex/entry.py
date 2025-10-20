@@ -23,7 +23,7 @@ def parse(row: str) -> tuple:
     row_edit: list = [None] * 6
 
     regex = re.search(
-        r"(^[A-ZÖÄÜÕ][a-zöäpü]+)?([A-ZÖÄÜÕ][a-zöäpü]+)?(\d{11})(\+\d{3}\s\d{7,8})?(\d{2}\-\d{2}\-\d{4})?(.*)",
+        r"^([A-ZÖÄÜÕ][a-zöäüõ]+)?([A-ZÖÄÜÕ][a-zöäüõ]+)?(\d{11})(\+\d{3}\s?\d{7,8}|\d{7,8})?(\d{2}-\d{2}-\d{4})?(.*)$",
         row,
     )
 
@@ -33,6 +33,9 @@ def parse(row: str) -> tuple:
     if regex.group(2) is None:
         row_edit[0] = None
         row_edit[1] = regex.group(1)
+
+    if regex.group(6) == "":
+        row_edit[5] = None
 
     return tuple(row_edit)
 

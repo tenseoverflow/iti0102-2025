@@ -49,7 +49,7 @@ def find_years(text: str) -> list:
     :param text: given string to find years from
     :return: list of years (integers) found in given string
     """
-    return re.findall(r"\D(\d{4})\D", text)
+    return list(map(int, re.findall(r"\b\d{4}\b", text)))
 
 
 def find_phone_numbers(text: str) -> dict:
@@ -70,12 +70,15 @@ def find_phone_numbers(text: str) -> dict:
     :param text: given string to find phone numbers from
     :return: dict containing the numbers
     """
-    telefoninumbrid = re.findall(r"(\+372)(\d{7,8}\b)|(\d{7,8}\b)", text)
+    telefoninumbrid = re.findall(r"(\+\d{3})(\d{7,8}\b)|(\d{7,8}\b)", text)
 
     numbrid = {}
     for i in telefoninumbrid:
         if i[0]:
-            numbrid[i[0]] = i[1]
+            if not numbrid.get(i[0]):
+                numbrid[i[0]] = i[1]
+            else:
+                numbrid[i[0]].append(i[1])
         else:
             if not numbrid.get(""):
                 numbrid[""] = [i[2]]
@@ -109,7 +112,7 @@ def replace_emails_with_placeholder(text: str) -> str:
     :param text: The input string.
     :return: The string with email addresses replaced by "EMAIL_REMOVED".
     """
-    emails = re.findall(r"[a-zA-Z\.\_\-]+@[^\s]+[^.!?]", text)
+    emails = re.findall(r"[a-zA-Z._-]+@[a-zA-Z._-]+[^.!?\s]", text)
 
     for i in emails:
         text = text.replace(i, "EMAIL_REMOVED")
