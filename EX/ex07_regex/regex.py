@@ -109,7 +109,7 @@ def replace_emails_with_placeholder(text: str) -> str:
     :param text: The input string.
     :return: The string with email addresses replaced by "EMAIL_REMOVED".
     """
-    emails = re.findall("[a-zA-Z\.\_\-]+@[^\s]+", text)
+    emails = re.findall(r"[a-zA-Z\.\_\-]+@[^\s]+[^.!?]", text)
 
     for i in emails:
         text = text.replace(i, "EMAIL_REMOVED")
