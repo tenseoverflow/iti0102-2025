@@ -49,7 +49,7 @@ def find_years(text: str) -> list:
     :param text: given string to find years from
     :return: list of years (integers) found in given string
     """
-    return list(map(int, re.findall(r"\b\d{4}\b", text)))
+    return list(map(int, re.findall(r"(?<!\d)\d{4}(?!\d)", text)))
 
 
 def find_phone_numbers(text: str) -> dict:
@@ -76,7 +76,7 @@ def find_phone_numbers(text: str) -> dict:
     for i in telefoninumbrid:
         if i[0]:
             if not numbrid.get(i[0]):
-                numbrid[i[0]] = i[1]
+                numbrid[i[0]] = [i[1]]
             else:
                 numbrid[i[0]].append(i[1])
         else:
