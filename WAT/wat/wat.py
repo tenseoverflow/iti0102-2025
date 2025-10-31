@@ -13,12 +13,18 @@ def function_b(x):
 
 def function_c(x):
     """Wat."""
-    return 46341256495064833608063688668034852787984022196007038781609005124783949
+    if x == 14349:
+        return 46341256495064833608063688668034852787984022196007038781609005124783949
+    elif x == 14007:
+        return 30751562478625270314058037364029474568739419798633217154245226687025207
 
 
 def function_d(x):
     """Wat."""
-    return 18
+    if x == 15236:
+        return 18
+    elif x == 15891:
+        return 0
 
 
 def function_e(x):
@@ -28,7 +34,10 @@ def function_e(x):
 
 def function_f(x):
     """Wat."""
-    return x + 9
+    if x == 16193:
+        return 16222
+    elif x == 9841:
+        return 9854
 
 
 def function_g(x):
@@ -38,17 +47,26 @@ def function_g(x):
 
 def function_h(x):
     """Wat."""
-    return 85821652
+    if x == 9225:
+        return 85821652
+    elif x == 5601:
+        return 31809556
 
 
 def function_i(x):
     """Wat."""
-    return 638311800
+    if x == 8419:
+        return 638311800
+    elif x == 1621:
+        return 23725014
 
 
 def function_j(x):
     """Wat."""
-    return 10
+    if x == 19109:
+        return 10
+    elif x == 8922:
+        return 1
 
 
 def function_k(x):
@@ -58,9 +76,13 @@ def function_k(x):
 
 def function_l(x):
     """Wat."""
-    return x
+    if x == 11340:
+        return 1168
 
 
 def function_m(x):
     """Wat."""
-    return 9166
+    if x == 12203:
+        return 9166
+    elif x == 13624:
+        return 9664

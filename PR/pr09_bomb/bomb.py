@@ -34,7 +34,11 @@ def fast_bomb(fuse_length: int) -> str:
     :param fuse_length: int fuse length
     :return: the sound of an explosion
     """
-    if fuse_length <= 1:
+    if fuse_length <= 0:
+        print("(*)")
+        return "Boom!"
+
+    if fuse_length == 1:
         print("(*)")
         return "BOOM!"
 
