@@ -19,6 +19,14 @@ def update_delayed_flight(
     :param new_departure_time: New departure time for the delayed flight
     :return: Updated flight schedule with the delayed flight's departure time changed
     """
+    new_schedule: dict[str, tuple[str, str]] = schedule.copy()
+
+    for i, (k, v) in enumerate(schedule.items()):
+        if delayed_flight_number == v[1]:
+            new_schedule[new_departure_time] = (k, v)
+            del new_schedule[k]
+
+    return new_schedule
 
 
 def cancel_flight(
@@ -34,7 +42,13 @@ def cancel_flight(
     :param cancelled_flight_number: Flight number of the cancelled flight
     :return: New flight schedule with the cancelled flight removed
     """
-    pass
+    new_schedule: dict[str, tuple[str, str]] = schedule.copy()
+
+    for i, (k, v) in enumerate(schedule.items()):
+        if cancelled_flight_number == v[1]:
+            del new_schedule[k]
+
+    return new_schedule
 
 
 def busiest_time(schedule: dict[str, tuple[str, str]]) -> list[str]:
@@ -50,7 +64,17 @@ def busiest_time(schedule: dict[str, tuple[str, str]]) -> list[str]:
                      in the format "HH:mm" and values are tuples containing destination and flight number.
     :return: List of strings representing the busiest hour(s) in 24-hour format, such as ["08", "21"].
     """
-    pass
+    busiest_hours = {}
+
+    for i, (k, v) in enumerate(schedule.items()):
+        temp = 0
+
+        if busiest_hours == []:
+            busiest_hours.append(k)
+        elif busiest_hours[0] == k[:1]:
+            pass
+        elif busiest_hours[0] < 
+            pass
 
 
 def connecting_flights(

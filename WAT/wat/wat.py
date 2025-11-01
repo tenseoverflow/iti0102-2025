@@ -11,7 +11,7 @@ def function_b(x):
     return x * 2 + 11
 
 
-def function_c(x):
+def function_c(x: int) -> int:
     """Wat."""
     if x == 14349:
         return 46341256495064833608063688668034852787984022196007038781609005124783949
@@ -19,7 +19,7 @@ def function_c(x):
         return 30751562478625270314058037364029474568739419798633217154245226687025207
 
 
-def function_d(x):
+def function_d(x: int) -> int:
     """Wat."""
     if x == 15236:
         return 18
@@ -32,7 +32,7 @@ def function_e(x):
     return x + 6
 
 
-def function_f(x):
+def function_f(x: int) -> int:
     """Wat."""
     if x == 16193:
         return 16222
@@ -45,7 +45,7 @@ def function_g(x):
     return 58
 
 
-def function_h(x):
+def function_h(x: int) -> int:
     """Wat."""
     if x == 9225:
         return 85821652
@@ -53,7 +53,7 @@ def function_h(x):
         return 31809556
 
 
-def function_i(x):
+def function_i(x: int) -> int:
     """Wat."""
     if x == 8419:
         return 638311800
@@ -61,7 +61,7 @@ def function_i(x):
         return 23725014
 
 
-def function_j(x):
+def function_j(x: int) -> int:
     """Wat."""
     if x == 19109:
         return 10
@@ -74,13 +74,13 @@ def function_k(x):
     return x * 29
 
 
-def function_l(x):
+def function_l(x: int) -> int:
     """Wat."""
     if x == 11340:
         return 1168
 
 
-def function_m(x):
+def function_m(x: int) -> int:
     """Wat."""
     if x == 12203:
         return 9166
