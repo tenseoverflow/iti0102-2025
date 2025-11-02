@@ -117,7 +117,7 @@ def check_for_prime(num: int, i: int | None = None) -> bool:
     if num == 1:
         return False
 
-    if i == None:
+    if i is None:
         i = 2
 
     if i == num:
@@ -125,6 +125,12 @@ def check_for_prime(num: int, i: int | None = None) -> bool:
 
     if num % i == 0:
         return False
+
+    if i > num**0.5:
+        if num % num**0.5 == 0:
+            return False
+
+        return True
 
     return check_for_prime(num, i + 1)
 
@@ -152,6 +158,12 @@ def replace(input_string: str, char_to_replace: str, new_string: str) -> str:
 
     if input_string[0] == char_to_replace:
         input_string = new_string + input_string[1:]
+
+        new_len = len(new_string)
+
+        return input_string[0:new_len] + replace(
+            input_string[new_len:], char_to_replace, new_string
+        )
 
     return input_string[0] + replace(input_string[1:], char_to_replace, new_string)
 
