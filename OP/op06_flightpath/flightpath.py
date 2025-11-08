@@ -118,7 +118,7 @@ def connecting_flights(
         departure_time = int(k[:2]) * 60 + int(k[3:])
 
         if (
-            departure_time > arrival_time + 45
+            departure_time >= arrival_time + 45
             and departure_time < arrival_time + 240
             and v[0] != arrival[1]
         ):
@@ -161,7 +161,10 @@ def busiest_hour(schedule: dict[str, tuple[str, str]]) -> list[str]:
             else:
                 from_schedule[i] += 1
 
-    the_max = max(from_schedule)
+    if from_schedule != []:
+        the_max = max(from_schedule)
+    else:
+        return []
 
     temp = []
     for k in range(len(from_schedule)):
