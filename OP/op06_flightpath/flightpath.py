@@ -21,9 +21,9 @@ def update_delayed_flight(
     """
     new_schedule: dict[str, tuple[str, str]] = schedule.copy()
 
-    for i, (k, v) in enumerate(schedule.items()):
+    for k, v in schedule.items():
         if delayed_flight_number == v[1]:
-            new_schedule[new_departure_time] = (k, v)
+            new_schedule[new_departure_time] = v
             del new_schedule[k]
 
     return new_schedule
@@ -64,17 +64,18 @@ def busiest_time(schedule: dict[str, tuple[str, str]]) -> list[str]:
                      in the format "HH:mm" and values are tuples containing destination and flight number.
     :return: List of strings representing the busiest hour(s) in 24-hour format, such as ["08", "21"].
     """
-    busiest_hours = {}
+    total_hours = {}
 
-    for i, (k, v) in enumerate(schedule.items()):
-        temp = 0
+    for k in schedule:
+        the_hour = k[:2]
+        if total_hours.get(the_hour):
+            total_hours[the_hour] += 1
+        else:
+            total_hours[the_hour] = 1
 
-        if busiest_hours == []:
-            busiest_hours.append(k)
-        elif busiest_hours[0] == k[:1]:
-            pass
-        elif busiest_hours[0] < 
-            pass
+    the_max = max(total_hours.values())
+
+    return sorted([k for k, v in total_hours.items() if v == the_max])
 
 
 def connecting_flights(
@@ -109,7 +110,22 @@ def connecting_flights(
              ]
              If no connecting flights are available, the function returns an empty list.
     """
-    pass
+    connections = []
+
+    arrival_time = int(arrival[0][:2]) * 60 + int(arrival[0][3:])
+
+    for k, v in schedule.items():
+        departure_time = int(k[:2]) * 60 + int(k[3:])
+
+        if (
+            departure_time > arrival_time + 45
+            and departure_time < arrival_time + 240
+            and v[0] != arrival[1]
+        ):
+            correct_dep = (k, v[0])
+            connections.append(correct_dep)
+
+    return connections
 
 
 def busiest_hour(schedule: dict[str, tuple[str, str]]) -> list[str]:
@@ -132,7 +148,29 @@ def busiest_hour(schedule: dict[str, tuple[str, str]]) -> list[str]:
              ["08:00", "15:20"]
              If the schedule is empty, returns an empty list.
     """
-    pass
+    schedule_minutes = [int(k[:2]) * 60 + int(k[3:]) for k in schedule]
+
+    from_schedule = []
+    for i in range(len(schedule_minutes)):
+        for y in schedule_minutes[i:]:
+            if y >= schedule_minutes[i] + 60:
+                break
+
+            if len(from_schedule) < (i + 1):
+                from_schedule.append(1)
+            else:
+                from_schedule[i] += 1
+
+    the_max = max(from_schedule)
+
+    temp = []
+    for k in range(len(from_schedule)):
+        if the_max == from_schedule[k]:
+            times = list(schedule)
+
+            temp.append(times[k])
+
+    return sorted(temp)
 
 
 def most_popular_destination(
@@ -148,7 +186,19 @@ def most_popular_destination(
                             the number of passengers as values.
     :return: A string representing the most popular destination.
     """
-    pass
+    temp = {i[0]: 0 for i in schedule.values()}
+    for dest, nr in schedule.values():
+        if temp.get(dest):
+            temp[dest] += passenger_count[nr]
+        else:
+            temp[dest] = passenger_count[nr]
+
+    most_visited = list(temp.keys())[0]
+    for k, v in temp.items():
+        if v > temp[most_visited]:
+            most_visited = k
+
+    return most_visited
 
 
 def least_popular_destination(
@@ -164,7 +214,19 @@ def least_popular_destination(
                             the number of passengers as values.
     :return: A string representing the least popular destination.
     """
-    pass
+    temp = {i[0]: 0 for i in schedule.values()}
+    for dest, nr in schedule.values():
+        if temp.get(dest):
+            temp[dest] += passenger_count[nr]
+        else:
+            temp[dest] = passenger_count[nr]
+
+    most_visited = list(temp.keys())[0]
+    for k, v in temp.items():
+        if v < temp[most_visited]:
+            most_visited = k
+
+    return most_visited
 
 
 if __name__ == "__main__":
