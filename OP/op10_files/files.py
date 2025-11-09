@@ -178,14 +178,25 @@ def merge_dates_and_towns_into_csv(
         csv_towns = list(csv.reader(towns, delimiter=":"))
 
     temp = [["name", "town", "date"]]
-    for i in csv_dates:
-        for y in csv_towns:
-            if y[0] == i[0]:
-                temp.append([y[0], y[1], i[1]])
-                break
-            else:
-                temp.append([y[0], "-", i[1]])
-                break
+    for i, t in csv_towns:
+        all_bad = True
+        for y, d in csv_dates:
+            if i == y:
+                temp.append([i, t, d])
+                all_bad = False
+
+        if all_bad:
+            temp.append([i, t, "-"])
+
+    for i, d in csv_dates:
+        all_bad = True
+        for y, t in csv_towns:
+            if i == y:
+                temp.append([i, t, d])
+                all_bad = False
+
+        if all_bad:
+            temp.append([i, "-", d])
 
     write_csv_file(csv_output_filename, temp)
 
@@ -252,9 +263,3 @@ def write_list_of_dicts_to_csv_file(filename: str, data: list[dict]) -> None:
         csv_writer.writeheader()
         for i in data:
             csv_writer.writerow(i)
-
-
-if __name__ == "__main__":
-    print(read_file_contents("file.txt"))
-
-    write_lines_to_file("file.txt", ["hello", "world"])
