@@ -184,6 +184,7 @@ def merge_dates_and_towns_into_csv(
             if i == y:
                 temp.append([i, t, d])
                 all_bad = False
+                break
 
         if all_bad:
             temp.append([i, t, "-"])
@@ -194,6 +195,7 @@ def merge_dates_and_towns_into_csv(
             if i == y:
                 temp.append([i, t, d])
                 all_bad = False
+                break
 
         if all_bad:
             temp.append([i, "-", d])
