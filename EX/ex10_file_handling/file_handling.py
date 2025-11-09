@@ -61,15 +61,12 @@ def swap_header_and_data_in_csv_file(header: list, data: list):
     with open("swapped_file.csv", "w") as f:
         csv_reader = csv.writer(f, delimiter=",")
 
-        header = [i for i in header if i != ""]
-        data = [i for i in data if i != ""]
-
         if len(header) < len(data):
-            csv_reader.writerow(data)
-            csv_reader.writerow(header)
-        else:
-            csv_reader.writerow(header)
-            csv_reader.writerow(data)
+            the_times = len(data) - len(header)
+            header = header + ([""] * the_times)
+
+        csv_reader.writerow(data)
+        csv_reader.writerow(header)
 
 
 if __name__ == "__main__":
@@ -113,6 +110,7 @@ if __name__ == "__main__":
     swap_header_and_data_in_csv_file(["A", "B", "C"], [1, 2, 3, 4])
     with open("swapped_file.csv", "r") as file:
         print(file.read())
+
     # 1,2,3,4
     # A,B,C,
     import os
