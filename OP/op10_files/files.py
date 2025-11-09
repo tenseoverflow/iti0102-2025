@@ -81,7 +81,7 @@ def write_contents_to_file(filename: str, contents: str) -> None:
     :param contents: The content to write to the file.
     :return: None
     """
-    with open(filename, "x") as f:
+    with open(filename, "w") as f:
         f.write(contents)
 
 
@@ -172,12 +172,12 @@ def merge_dates_and_towns_into_csv(
     :return: None
     """
     with open(dates_filename, "r") as dates:
-        csv_dates = csv.reader(dates, delimiter=":")
+        csv_dates = list(csv.reader(dates, delimiter=":"))
 
     with open(towns_filename, "r") as towns:
-        csv_towns = csv.reader(towns, delimiter=":")
+        csv_towns = list(csv.reader(towns, delimiter=":"))
 
-    temp = []
+    temp = [["name", "town", "date"]]
     for i in csv_dates:
         for y in csv_towns:
             if y[0] == i[0]:
@@ -185,11 +185,7 @@ def merge_dates_and_towns_into_csv(
             else:
                 temp.append([y[0], "-", i[1]])
 
-    with open(csv_output_filename, "w", newline="") as cs:
-        csv_writer = csv.writer(cs, delimiter=",")
-
-        csv_writer.writerow(["name", "town", "date"])
-        csv_writer.writerows(temp)
+    write_csv_file(csv_output_filename, temp)
 
 
 def read_csv_file_into_list_of_dicts(filename: str) -> list[dict[str, str]]:
