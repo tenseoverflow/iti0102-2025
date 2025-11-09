@@ -61,6 +61,9 @@ def swap_header_and_data_in_csv_file(header: list, data: list):
     with open("swapped_file.csv", "w") as f:
         csv_reader = csv.writer(f, delimiter=",")
 
+        header = [i for i in header if i != ""]
+        data = [i for i in data if i != ""]
+
         if len(header) < len(data):
             csv_reader.writerow(data)
             csv_reader.writerow(header)
