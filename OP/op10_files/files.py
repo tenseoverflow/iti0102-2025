@@ -182,8 +182,10 @@ def merge_dates_and_towns_into_csv(
         for y in csv_towns:
             if y[0] == i[0]:
                 temp.append([y[0], y[1], i[1]])
+                break
             else:
                 temp.append([y[0], "-", i[1]])
+                break
 
     write_csv_file(csv_output_filename, temp)
 
