@@ -193,7 +193,6 @@ def merge_dates_and_towns_into_csv(
         all_bad = True
         for y, t in csv_towns:
             if i == y:
-                temp.append([i, t, d])
                 all_bad = False
                 break
 
