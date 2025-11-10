@@ -228,7 +228,7 @@ def read_csv_file_into_list_of_dicts(filename: str) -> list[dict[str, str]]:
     :return: A list of dictionaries where keys are taken from the header and values are strings.
     """
     with open(filename, "r") as f:
-        csv_reader = csv.DictReader(f, delimiter=",")
+        csv_reader = list(csv.DictReader(f, delimiter=","))
 
     return list(csv_reader)
 
@@ -257,10 +257,19 @@ def write_list_of_dicts_to_csv_file(filename: str, data: list[dict]) -> None:
     :param data: List of dictionaries to write to the file.
     :return: None
     """
+    fieldnames = []
+    for i in range(len(data)):
+        for y in data[i].keys():
+            if y not in fieldnames:
+                fieldnames.append(y)
+
     with open(filename, "w", newline="") as f:
-        fieldnames = [i for i in data[0].keys()]
         csv_writer = csv.DictWriter(f, fieldnames=fieldnames)
 
         csv_writer.writeheader()
         for i in data:
             csv_writer.writerow(i)
+
+
+if __name__ == "__main__":
+    read_csv_file_into_list_of_dicts("files.csv")
