@@ -19,7 +19,7 @@ class SimplePacket:
         '[content] from [source_ip] to [destination_ip]'
         """
         # Write your code here
-        return f"{self.content} from {self.source_ip} to {self.destination_ip}."
+        return f"{self.content} from {self.source_ip} to {self.destination_ip}"
 
 
 class Device:
