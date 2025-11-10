@@ -178,26 +178,26 @@ def merge_dates_and_towns_into_csv(
         csv_towns = list(csv.reader(towns, delimiter=":"))
 
     temp = [["name", "town", "date"]]
-    for i, t in csv_towns:
+    for i, d in csv_dates:
         all_bad = True
-        for y, d in csv_dates:
+        for y, t in csv_towns:
             if i == y:
                 temp.append([i, t, d])
                 all_bad = False
                 break
 
         if all_bad:
-            temp.append([i, t, "-"])
+            temp.append([i, "-", d])
 
-    for i, d in csv_dates:
+    for i, t in csv_towns:
         all_bad = True
-        for y, t in csv_towns:
+        for y, d in csv_dates:
             if i == y:
                 all_bad = False
                 break
 
         if all_bad:
-            temp.append([i, "-", d])
+            temp.append([i, t, "-"])
 
     write_csv_file(csv_output_filename, temp)
 
