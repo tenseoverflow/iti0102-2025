@@ -266,6 +266,9 @@ def write_list_of_dicts_to_csv_file(filename: str, data: list[dict]) -> None:
     with open(filename, "w", newline="") as f:
         csv_writer = csv.DictWriter(f, fieldnames=fieldnames)
 
+        if not data:
+            return
+
         csv_writer.writeheader()
         for i in data:
             csv_writer.writerow(i)
@@ -273,3 +276,5 @@ def write_list_of_dicts_to_csv_file(filename: str, data: list[dict]) -> None:
 
 if __name__ == "__main__":
     read_csv_file_into_list_of_dicts("files.csv")
+
+    write_list_of_dicts_to_csv_file("test.csv", [])
