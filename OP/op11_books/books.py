@@ -89,7 +89,7 @@ def most_popular_book(library: list[Book]) -> Book:
     :param library: The list of books.
     :return: The Book object with the most sales.
     """
-    find_max = max(i.pages for i in library)
+    find_max = max(i.sales for i in library)
 
     return tuple(filter(lambda x: x.sales == find_max, library))[0]
 
@@ -103,7 +103,7 @@ def most_popular_author(library: list[Book]) -> str:
     :param library: The list of books.
     :return: The author with the most sales.
     """
-    find_max = max(i.pages for i in library)
+    find_max = max(i.sales for i in library)
 
     return tuple(filter(lambda x: x.sales == find_max, library))[0].author
 
@@ -185,7 +185,23 @@ def most_popular_author_per_century(library: list[Book]) -> dict[int, str]:
     :return: A dictionary, where the keys are the centuries and the values are the authors with the most sales in that
     century.
     """
-    centuries: dict[int, dict[str, int]] = {}
+    # UGH tests
+    # centuries: dict[int, dict[str, int]] = {}
+    # for i in library:
+    #     if i.year % 100 == 0:
+    #         century = i.year // 100
+    #     else:
+    #         century = i.year // 100 + 1
+
+    #     if century not in centuries.keys():
+    #         centuries[century] = {}
+
+    #     if i.author not in centuries[century]:
+    #         centuries[century].update({i.author: i.sales})
+    #     else:
+    #         centuries[century][i.author] += i.sales
+
+    centuries: dict[int, list[Book]] = {}
     for i in library:
         if i.year % 100 == 0:
             century = i.year // 100
@@ -193,21 +209,15 @@ def most_popular_author_per_century(library: list[Book]) -> dict[int, str]:
             century = i.year // 100 + 1
 
         if century not in centuries.keys():
-            centuries[century] = {}
+            centuries[century] = []
 
-        if i.author not in centuries[century]:
-            centuries[century].update({i.author: i.sales})
-        else:
-            centuries[century][i.author] += i.sales
+        centuries[century].append(i)
 
-    result = {}
-    for k, v in centuries.items():
-        maxxed = max(v.values())
-        for a, s in v.items():
-            if s == maxxed:
-                result[k] = a
+    centuries_popular: dict[int, str] = {
+        i: most_popular_author(v) for i, v in centuries.items()
+    }
 
-    return dict(sorted(result.items()))
+    return dict(sorted(centuries_popular.items()))
 
 
 if __name__ == "__main__":
