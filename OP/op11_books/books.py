@@ -124,7 +124,7 @@ def average_author_book_length(library: list[Book], author: str) -> float:
 
     authors_books = author_book_count(library, author)
 
-    authors_book_count = author_book_count(library, author)
+    authors_book_count = author_page_count(library, author)
 
     return authors_books / authors_book_count
 
@@ -169,13 +169,10 @@ def find_books_by_genre_and_year(
     :param year: The year to search for.
     :return: A list of books, that match the given genre and year, sorted by sales (descending) and title (alphabetically).
     """
-    filtered = filter(lambda x: genre in x.genres and x.year == year, library)
-
-    sales_sorted = sorted(filtered, key=lambda x: x.sales, reverse=True)
-
-    title_sorted = sorted(sales_sorted, key=lambda x: x.title)
-
-    return title_sorted
+    return sorted(
+        filter(lambda x: genre in x.genres and x.year == year, library),
+        key=lambda x: (-x.sales, x.title),  # beauty! thanks stack overflow
+    )
 
 
 def most_popular_author_per_century(library: list[Book]) -> dict[int, str]:
