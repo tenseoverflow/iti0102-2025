@@ -91,7 +91,7 @@ def most_popular_book(library: list[Book]) -> Book:
     """
     find_max = max(i.pages for i in library)
 
-    return tuple(filter(lambda x: x.pages == find_max, library))[0]
+    return tuple(filter(lambda x: x.sales == find_max, library))[0]
 
 
 def most_popular_author(library: list[Book]) -> str:
@@ -105,7 +105,7 @@ def most_popular_author(library: list[Book]) -> str:
     """
     find_max = max(i.pages for i in library)
 
-    return tuple(filter(lambda x: x.pages == find_max, library))[0].author
+    return tuple(filter(lambda x: x.sales == find_max, library))[0].author
 
 
 def average_author_book_length(library: list[Book], author: str) -> float:
@@ -116,11 +116,17 @@ def average_author_book_length(library: list[Book], author: str) -> float:
     :param author: The given author.
     :return: The average length of the author's books.
     """
-    authors_books = tuple(
-        map(lambda x: x.pages, filter(lambda x: x.author == author, library))
-    )
+    # authors_books = tuple(
+    #     map(lambda x: x.pages, filter(lambda x: x.author == author, library))
+    # )
 
-    return sum(authors_books) / len(authors_books)
+    # return sum(authors_books) / len(authors_books)
+
+    authors_books = author_book_count(library, author)
+
+    authors_book_count = author_book_count(library, author)
+
+    return authors_books / authors_book_count
 
 
 def find_best_selling_genre(library: list[Book]) -> str:
@@ -163,10 +169,13 @@ def find_books_by_genre_and_year(
     :param year: The year to search for.
     :return: A list of books, that match the given genre and year, sorted by sales (descending) and title (alphabetically).
     """
-    return sorted(
-        filter(lambda x: genre in x.genres and x.year == year, library),
-        key=lambda x: (x.title, x.sales),
-    )
+    filtered = filter(lambda x: genre in x.genres and x.year == year, library)
+
+    sales_sorted = sorted(filtered, key=lambda x: x.sales, reverse=True)
+
+    title_sorted = sorted(sales_sorted, key=lambda x: x.title)
+
+    return title_sorted
 
 
 def most_popular_author_per_century(library: list[Book]) -> dict[int, str]:
@@ -181,7 +190,10 @@ def most_popular_author_per_century(library: list[Book]) -> dict[int, str]:
     """
     centuries: dict[int, dict[str, int]] = {}
     for i in library:
-        century = i.year // 100 + 1
+        if i.year % 100 == 0:
+            century = i.year // 100
+        else:
+            century = i.year // 100 + 1
 
         if century not in centuries.keys():
             centuries[century] = {}
