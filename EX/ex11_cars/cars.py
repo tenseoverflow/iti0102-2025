@@ -1,5 +1,7 @@
 """Cars."""
 
+from json import dumps, loads
+
 
 class Car:
     """Car class."""
@@ -93,7 +95,7 @@ def fuel_needed(car: Car, distance: int) -> float:
     :param distance: The distance in kilometers for which the fuel amount is calculated.
     :return: The amount of fuel needed in liters (don't use rounding).
     """
-    return car.fuel_consumption * distance
+    return car.fuel_consumption * distance / 100
 
 
 def calculate_average_fuel_consumption(cars: list[Car]) -> float:
@@ -145,8 +147,6 @@ def write_cars_to_file(cars: list[Car], file_name: str):
     :param cars: The list of cars to write to the file.
     :param file_name: The name of the file to write the cars to.
     """
-    from json import dumps
-
     cars_json: list[dict[str, float | str | list[str]]] = []
     for i in cars:
         cars_json.append(
@@ -173,8 +173,6 @@ def read_cars_from_file(file_name: str) -> list[Car]:
     :param file_name: The name of the file to read the cars from.
     :return: The list of cars read from the file.
     """
-    from json import loads
-
     with open(file_name, "r") as f:
         read = loads(f.read())
 
