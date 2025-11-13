@@ -51,6 +51,8 @@ def sort_cars_by_make(cars: list[Car]) -> list[Car]:
     :param cars: The list of cars to sort.
     :return: The sorted list of cars.
     """
+    cars = sorted(cars, key=lambda x: x.model)
+
     return sorted(cars, key=lambda x: x.make)
 
 
@@ -63,7 +65,7 @@ def find_cars_by_make_and_model(cars: list[Car], make: str, model: str) -> list[
     :param model: The given model.
     :return: The list of cars with the given make and model.
     """
-    pass
+    return [i for i in cars if make == i.make and model == i.model]
 
 
 def find_cars_by_feature(cars: list[Car], feature: str) -> list[Car]:
@@ -78,7 +80,9 @@ def find_cars_by_feature(cars: list[Car], feature: str) -> list[Car]:
     :param feature: The given feature.
     :return: The list of cars that have the specified feature.
     """
-    pass
+    searched = [i for i in cars if feature in i.features]
+
+    return sort_cars_by_make(searched)
 
 
 def fuel_needed(car: Car, distance: int) -> float:
@@ -89,7 +93,7 @@ def fuel_needed(car: Car, distance: int) -> float:
     :param distance: The distance in kilometers for which the fuel amount is calculated.
     :return: The amount of fuel needed in liters (don't use rounding).
     """
-    pass
+    return car.fuel_consumption * distance
 
 
 def calculate_average_fuel_consumption(cars: list[Car]) -> float:
@@ -101,7 +105,7 @@ def calculate_average_fuel_consumption(cars: list[Car]) -> float:
     :param cars: The list of cars to calculate the average fuel consumption for.
     :return: The average fuel consumption of the given cars.
     """
-    pass
+    return sum(i.fuel_consumption for i in cars) / len(cars)
 
 
 def most_popular_feature(cars: list[Car]) -> str:
@@ -114,7 +118,20 @@ def most_popular_feature(cars: list[Car]) -> str:
     :param cars: The list of cars to search through.
     :return: The most popular feature among the given cars.
     """
-    pass
+    occurences: dict[str, int] = {}
+
+    for i in cars:
+        for y in i.features:
+            if y in occurences:
+                occurences[y] += 1
+            else:
+                occurences[y] = 1
+
+    maximum = max(occurences.values())
+
+    for k, v in occurences.items():
+        if v == maximum:
+            return k
 
 
 def write_cars_to_file(cars: list[Car], file_name: str):
@@ -128,7 +145,21 @@ def write_cars_to_file(cars: list[Car], file_name: str):
     :param cars: The list of cars to write to the file.
     :param file_name: The name of the file to write the cars to.
     """
-    pass
+    from json import dumps
+
+    cars_json: list[dict[str, float | str | list[str]]] = []
+    for i in cars:
+        cars_json.append(
+            {
+                "make": i.make,
+                "model": i.model,
+                "fuel_consumption": i.fuel_consumption,
+                "features": i.features,
+            }
+        )
+
+    with open(file_name, "w") as f:
+        f.write(dumps(cars_json, indent=2))
 
 
 def read_cars_from_file(file_name: str) -> list[Car]:
@@ -142,7 +173,14 @@ def read_cars_from_file(file_name: str) -> list[Car]:
     :param file_name: The name of the file to read the cars from.
     :return: The list of cars read from the file.
     """
-    pass
+    from json import loads
+
+    with open(file_name, "r") as f:
+        read = loads(f.read())
+
+    return [
+        Car(i["make"], i["model"], i["fuel_consumption"], i["features"]) for i in read
+    ]
 
 
 if __name__ == "__main__":
