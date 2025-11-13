@@ -1,6 +1,6 @@
 """Cars."""
 
-from json import dumps, loads
+import json
 
 
 class Car:
@@ -135,6 +135,8 @@ def most_popular_feature(cars: list[Car]) -> str:
         if v == maximum:
             return k
 
+    return ""
+
 
 def write_cars_to_file(cars: list[Car], file_name: str):
     """
@@ -159,7 +161,7 @@ def write_cars_to_file(cars: list[Car], file_name: str):
         )
 
     with open(file_name, "w") as f:
-        f.write(dumps(cars_json, indent=2))
+        f.write(json.dumps(cars_json, indent=2))
 
 
 def read_cars_from_file(file_name: str) -> list[Car]:
@@ -174,7 +176,7 @@ def read_cars_from_file(file_name: str) -> list[Car]:
     :return: The list of cars read from the file.
     """
     with open(file_name, "r") as f:
-        read = loads(f.read())
+        read = json.loads(f.read())
 
     return [
         Car(i["make"], i["model"], i["fuel_consumption"], i["features"]) for i in read
