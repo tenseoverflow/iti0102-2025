@@ -126,7 +126,7 @@ def average_author_book_length(library: list[Book], author: str) -> float:
 
     authors_book_count = author_page_count(library, author)
 
-    return authors_books / authors_book_count
+    return authors_book_count / authors_books
 
 
 def find_best_selling_genre(library: list[Book]) -> str:
