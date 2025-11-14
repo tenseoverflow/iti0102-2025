@@ -103,9 +103,14 @@ def most_popular_author(library: list[Book]) -> str:
     :param library: The list of books.
     :return: The author with the most sales.
     """
-    find_max = max(tuple(i.sales for i in library))
+    author_sales = {}
+    for i in library:
+        if i.author in author_sales.keys():
+            author_sales[i.author] += i.sales
+        else:
+            author_sales[i.author] = i.sales
 
-    return tuple(filter(lambda x: x.sales == find_max, library))[0].author
+    return max(author_sales, key=lambda x: author_sales[x])
 
 
 def average_author_book_length(library: list[Book], author: str) -> float:
