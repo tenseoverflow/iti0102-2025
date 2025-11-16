@@ -1,7 +1,5 @@
 """Route all the packets."""
 
-from random import randint
-
 
 class Packet:
     """Packet class."""
@@ -160,18 +158,14 @@ class Router:
         If there are no possible IP addresses to generate, raise an IPv4AddressSpaceExhaustedException().
         """
         # Write your code here
-        if len(self.hosts) > 254:
-            raise IPv4AddressSpaceExhaustedException
+        host_portions = tuple(map(lambda x: x.split(".")[-1], self.hosts))
 
-        host_portions = map(lambda x: x.split(".")[-1], self.hosts)
+        for i in range(2, 255):
+            host = str(i)
+            if host not in host_portions:
+                return self.subnet + "." + host
 
-        while True:
-            random_host = str(randint(2, 254))
-
-            if random_host not in host_portions:
-                break
-
-        return self.subnet + "." + random_host
+        raise IPv4AddressSpaceExhaustedException
 
     def add_device(self, device: EndDevice) -> bool:
         """
@@ -317,3 +311,9 @@ if __name__ == "__main__":
 
     router33 = Router("208.0.253.1")
     router33.get_ip_address()
+
+    for i in range(256):
+        devicey = EndDevice()
+        print(router33.add_device(devicey))
+
+    print(len(router33.get_devices()))
