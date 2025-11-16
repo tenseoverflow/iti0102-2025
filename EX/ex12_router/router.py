@@ -96,7 +96,7 @@ class Router:
             octet_list: list[str] = ip_address.split(".")
 
             for i in octet_list:
-                if i[0] == "0":
+                if i[0] == "0" or i == "":
                     raise ValueError
 
             octet_list_int: list[int] = list(map(int, octet_list))
