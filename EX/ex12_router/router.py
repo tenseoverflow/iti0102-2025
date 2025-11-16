@@ -45,7 +45,7 @@ class EndDevice:
         """
         # Write your code here
         self.ip_address: str = ""
-        self.packets: list[Packet]
+        self.packets: list[Packet] = []
 
     def get_ip_address(self) -> str:
         """Return the current IP address of the device."""
@@ -125,8 +125,8 @@ class Router:
         The first 3 sections ("192.168.0" in this example) form a subnet. You will need this later!
         """
         # Write your code here
-        host_portion = ip_address.split(".")[4]
-        net_portion = ip_address.split(".")[:4]
+        host_portion = ip_address.split(".")[3]
+        net_portion = ip_address.split(".")[:3]
 
         if self.__validate_ipv4(ip_address) and host_portion == "1":
             self.ip_address = ip_address
@@ -136,7 +136,7 @@ class Router:
             self.ip_address = "192.168.0.1"
             self.subnet = "192.168.0"
 
-        self.hosts = []
+        self.hosts: dict[str, EndDevice] = {}
 
     def get_ip_address(self) -> str:
         """Return the current IP address of the router."""
@@ -180,12 +180,18 @@ class Router:
         The method should return True if device was added, else False.
         """
         # Write your code here
+        if device in self.hosts.values():
+            return False
+
         try:
             ip = self.generate_ip_address()
 
+            if ip in self.hosts.keys():
+                return False
+
             device.set_ip_address(ip)
 
-            self.hosts.append(ip)
+            self.hosts[ip] = device
         except IPv4AddressSpaceExhaustedException:
             return False
 
@@ -204,7 +210,10 @@ class Router:
         try:
             ip = device.get_ip_address()
 
-            self.hosts.pop(self.hosts.index(ip))
+            popped = self.hosts.pop(ip, False)
+
+            if not popped:
+                return False
 
             device.set_ip_address("")
         except ValueError:
@@ -214,8 +223,7 @@ class Router:
 
     def get_devices(self) -> list[EndDevice]:
         """Get all devices that are connected to the router in the order they were connected."""
-        # Write your code here
-        pass
+        return list(self.hosts.values())
 
     def get_device_by_ip(self, ip: str) -> EndDevice | None:
         """
@@ -224,8 +232,13 @@ class Router:
         If there is no device with given IP, then return None.
         Otherwise return the found device.
         """
-        # Write your code here
-        pass
+        the_ips = self.hosts.keys()
+
+        for i in the_ips:
+            if ip == i:
+                return self.hosts[i]
+
+        return None
 
     def receive_packet(self, packet: Packet) -> None:
         """
@@ -234,8 +247,9 @@ class Router:
         If there is a device with the destination IP in this subnet then forward this packet to this device.
         Otherwise drop this packet. (don't do anything with it)
         """
-        # Write your code here
-        pass
+        for i in self.hosts.keys():
+            if i == packet.destination_ip:
+                self.hosts[i].add_packet(packet)
 
 
 class IPv4AddressSpaceExhaustedException(Exception):
