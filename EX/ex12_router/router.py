@@ -96,7 +96,10 @@ class Router:
             octet_list: list[str] = ip_address.split(".")
 
             for i in octet_list:
-                if i[0] == "0" or i == "":
+                if i == "":
+                    raise ValueError
+
+                if i[0] == "0" and i != "0":
                     raise ValueError
 
             octet_list_int: list[int] = list(map(int, octet_list))
@@ -152,7 +155,6 @@ class Router:
         This means that the first 3 sections of the IP address must be the same as in the router's IP.
 
         The final section can be a random number in the range [2, 254].
-
         Make sure you can't generate an IP address that's already in use by a device!
 
         If there are no possible IP addresses to generate, raise an IPv4AddressSpaceExhaustedException().
@@ -312,3 +314,6 @@ if __name__ == "__main__":
     print(router.remove_device(device1))  # False (already removed)
     print(f"{device1.get_ip_address()}!a")  # ''
     print(len(router.get_devices()))  # 1
+
+    router33 = Router("208.0.253.1")
+    router33.get_ip_address()
