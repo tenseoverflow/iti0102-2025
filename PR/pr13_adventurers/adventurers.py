@@ -110,6 +110,7 @@ class Wizard(Adventurer):
     def attack(self, enemy: Enemy) -> int:
         """Nii palju loitse, kui on leveleid."""
         damage = self.loitsud + 10 if self.loitsud > 0 else 0
+        self.loitsud -= 1 if self.loitsud > 0 else 0
         enemy.take_damage(damage)
         return damage
 
