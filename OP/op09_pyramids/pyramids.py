@@ -66,6 +66,9 @@ def create_number_pyramid_left(height: int, current=1) -> str:
     :param current: Keeping track of current layer.
     :return: Pyramid.
     """
+    if height == 0:
+        return ""
+
     if height == current:
         return "".join(list(map(str, range(1, height + 1))))
 
