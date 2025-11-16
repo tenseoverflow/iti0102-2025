@@ -125,11 +125,12 @@ class Router:
         The first 3 sections ("192.168.0" in this example) form a subnet. You will need this later!
         """
         # Write your code here
-        host_portion = ip_address.split(".")[3]
-        net_portion = ip_address.split(".")[:3]
+        host_portion = ip_address.split(".")[-1]
 
         if self.__validate_ipv4(ip_address) and host_portion == "1":
             self.ip_address = ip_address
+
+            net_portion = ip_address.split(".")[:3]
 
             self.subnet = ".".join(net_portion)
         else:
@@ -157,7 +158,7 @@ class Router:
         If there are no possible IP addresses to generate, raise an IPv4AddressSpaceExhaustedException().
         """
         # Write your code here
-        if len(self.hosts) >= 254:
+        if len(self.hosts) > 254:
             raise IPv4AddressSpaceExhaustedException
 
         host_portions = map(lambda x: x.split(".")[-1], self.hosts)
@@ -183,17 +184,14 @@ class Router:
         if device in self.hosts.values():
             return False
 
-        try:
-            ip = self.generate_ip_address()
+        ip = self.generate_ip_address()
 
-            if ip in self.hosts.keys():
-                return False
-
-            device.set_ip_address(ip)
-
-            self.hosts[ip] = device
-        except IPv4AddressSpaceExhaustedException:
+        if ip in self.hosts.keys():
             return False
+
+        device.set_ip_address(ip)
+
+        self.hosts[ip] = device
 
         return True
 
