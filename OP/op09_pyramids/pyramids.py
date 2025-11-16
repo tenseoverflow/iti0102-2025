@@ -70,7 +70,7 @@ def create_number_pyramid_left(height: int, current=1) -> str:
         return ""
 
     if height == current:
-        return "".join(list(map(str, range(1, height + 1))))
+        return "".join(list(map(str, range(1, height + 1)))) + "\n"
 
     current_row = "".join(list(map(str, range(1, current + 1))))
 
