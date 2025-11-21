@@ -53,9 +53,7 @@ def sort_cars_by_make(cars: list[Car]) -> list[Car]:
     :param cars: The list of cars to sort.
     :return: The sorted list of cars.
     """
-    cars = sorted(cars, key=lambda x: x.model)
-
-    return sorted(cars, key=lambda x: x.make)
+    return sorted(cars, key=lambda x: (x.model, x.make))
 
 
 def find_cars_by_make_and_model(cars: list[Car], make: str, model: str) -> list[Car]:
@@ -178,9 +176,7 @@ def read_cars_from_file(file_name: str) -> list[Car]:
     with open(file_name, "r") as f:
         read = json.loads(f.read())
 
-    return [
-        Car(i["make"], i["model"], i["fuel_consumption"], i["features"]) for i in read
-    ]
+    return [Car(**i) for i in read]
 
 
 if __name__ == "__main__":

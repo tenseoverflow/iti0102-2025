@@ -1,5 +1,7 @@
 """A small exercise in zookeeping."""
 
+from functools import reduce
+
 
 def parse_animal(animal_str: str) -> list:
     """
@@ -18,7 +20,14 @@ def parse_animal(animal_str: str) -> list:
     :param animal_str: The input string containing animal data.
     :return: A list containing structured animal data.
     """
-    pass
+    splitted = animal_str.split(",")
+
+    return (
+        splitted[:3]
+        + [splitted[3].split("-")]
+        + [splitted[4].split("-")]
+        + splitted[5:]
+    )
 
 
 def list_species_and_scientific_names(animal_data: list) -> list:
@@ -34,7 +43,7 @@ def list_species_and_scientific_names(animal_data: list) -> list:
     :param animal_data: List of structured animal data.
     :return: List of tuples, where each tuple is structured as (common_name, scientific_name).
     """
-    pass
+    return animal_data[:1]
 
 
 def animals_starting_with(animal_data: list, letter: str) -> list:
@@ -49,7 +58,8 @@ def animals_starting_with(animal_data: list, letter: str) -> list:
     :param letter: The starting letter to filter animals by.
     :return: An alphabetically sorted list of common names of animals that start with the given letter.
     """
-    pass
+    # return [i for i in animal_data if i[0].startswith(letter)]
+    return [reduce(lambda x: x[0].startswith(letter), animal_data)]
 
 
 def find_how_many_pumpkins_are_needed_to_feed_animals(animal_data: list) -> int:
@@ -67,7 +77,14 @@ def find_how_many_pumpkins_are_needed_to_feed_animals(animal_data: list) -> int:
     :param animal_data: List of structured animal data.
     :return: Total number of pumpkins needed, rounded up to the nearest whole number.
     """
-    pass
+    # total_pumpkins = 0
+    # for i in animal_data:
+    #     if i[5] in ("herbivorous", "onivorous"):
+    #         avg_weight = sum(i[3]) / 2
+    #         consump_2_animals = avg_weight * 0.06 * 90 * 2
+    #         total_pumpkins += consump_2_animals / 3
+
+    # return ceil(total_pumpkins)
 
 
 def total_noise_level(animal_data: list) -> float:
@@ -81,7 +98,12 @@ def total_noise_level(animal_data: list) -> float:
     :param animal_data: A list containing details about multiple animals.
     :return: The total noise level of all animals in the list.
     """
-    pass
+    # total_noise = 0
+    # for i in animal_data:
+    #     avg_weight = sum(i[3]) / 2
+    #     total_noise += avg_weight * 0.01
+
+    # return total_noise
 
 
 def zoo_parade_length(animal_data: list) -> float:
@@ -95,7 +117,14 @@ def zoo_parade_length(animal_data: list) -> float:
     :param animal_data: A list containing details about multiple animals.
     :return: The total parade length of all animals in the list.
     """
-    pass
+    # total_len = 0
+    # for i in animal_data:
+    #     avg_height = sum(i[4]) / 2
+    #     total_len += avg_height
+
+    # return total_len
+
+    return sum((sum(i[4]) / 2) for i in animal_data)
 
 
 def animal_olympics_winner(animal_data: list) -> str:
@@ -110,7 +139,13 @@ def animal_olympics_winner(animal_data: list) -> str:
     :param animal_data: A list containing details about multiple animals.
     :return: The species name of the winning animal.
     """
-    pass
+    # fastest = [0, None]
+    # for i in animal_data:
+    #     avg_weight = sum(i[3]) / 2
+    #     if fastest[0] < avg_weight and fastest[1] != i[0]:
+    #         fastest = [avg_weight, i[0]]
+
+    # return fastest[1]
 
 
 def total_feather_count(animal_data: list) -> float:

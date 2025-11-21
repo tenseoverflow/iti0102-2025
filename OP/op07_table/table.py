@@ -1,5 +1,7 @@
 """Table."""
 
+import re
+
 
 def create_table_string(text: str) -> str:
     """
@@ -33,14 +35,26 @@ def create_table_string(text: str) -> str:
     Times in the table should be displayed in UTC(https://et.wikipedia.org/wiki/UTC) time.
     If no items were found, return an empty string.
     """
-    input = text.split()
+    time = get_times("".join(re.findall(r"\[.*\]", text)))
+    time_ben = map(
+        lambda x: f"{x[0] - x[2]}:{x[1]} {'AM' if x[0] - x[2] < 12 else 'PM'}", time
+    )  # TODO negative hours ;(
+
+    usernames = " ".join(re.findall(r"usr:\w+", text))
+
+    error = " ".join(re.findall(r"error \d+", text))
+    print(error)  # TODO
+
+    ipv4 = " ".join(re.findall(r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}", text))
+
+    endpointy = " ".join(re.findall(r"\/[\w&=?%-]+", text))
 
     return f"""
-            time     | {get_times(input[0])}
-            user     | {get_usernames(input[1])}
-            error    | {get_errors(input[2])}
-            ipv4     | {get_addresses(input[3])}
-            endpoint | {get_endpoints(input[4])}
+            time     | {" ".join(time_ben)}
+            user     | {usernames}
+            error    | {error}
+            ipv4     | {ipv4}
+            endpoint | {endpointy}
           """
 
 
@@ -55,29 +69,50 @@ def get_times(text: str) -> list[tuple[int, int, int]]:
     """
     input = list(map(lambda x: x.strip("[]"), text.split("] [")))
 
-    input = list(map())
+    temp = []
+    for i in input:
+        match = re.match(r"(\d{1,2})\D(\d{1,2})\sUTC([+-]\d{1,2})", i)
+        if match:
+            temp.append((int(match.group(1)), int(match.group(2)), int(match.group(3))))
 
-    print(input)
+    return temp
 
 
 def get_usernames(text: str) -> list[str]:
     """Get usernames from text."""
-    pass
+    re.sub(r"usr:", "", text)
+
+    return text.split()
 
 
 def get_errors(text: str) -> list[int]:
     """Get errors from text."""
-    pass
+    return list(map(int, text.lower().split("error")))
 
 
 def get_addresses(text: str) -> list[str]:
     """Get IPv4 addresses from text."""
-    pass
+    texty = text.split(" ")
+
+    temp = []
+    for i in texty:
+        if i.count(".") == 3:
+            temp.append(i)
+
+    return temp
 
 
 def get_endpoints(text: str) -> list[str]:
     """Get endpoints from text."""
-    pass
+    texty = text.split(" ")
+
+    temp = []
+
+    for i in texty:
+        if i.startswith("/"):
+            temp.append(i)
+
+    return temp
 
 
 if __name__ == "__main__":
