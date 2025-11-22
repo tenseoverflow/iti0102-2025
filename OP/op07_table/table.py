@@ -42,20 +42,17 @@ def create_table_string(text: str) -> str:
 
     usernames = " ".join(re.findall(r"usr:\w+", text))
 
-    error = " ".join(re.findall(r"error \d+", text))
-    print(error)  # TODO
+    error = " ".join(map(str, get_errors(text)))
 
-    ipv4 = " ".join(re.findall(r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}", text))
+    ipv4 = " ".join(get_addresses(text))
 
-    endpointy = " ".join(re.findall(r"\/[\w&=?%-]+", text))
+    endpointy = " ".join(get_endpoints(text))
 
-    return f"""
-            time     | {" ".join(time_ben)}
-            user     | {usernames}
-            error    | {error}
-            ipv4     | {ipv4}
-            endpoint | {endpointy}
-          """
+    return f"""time     | {" ".join(time_ben)}
+user     | {usernames}
+error    | {error}
+ipv4     | {ipv4}
+endpoint | {endpointy}"""
 
 
 def get_times(text: str) -> list[tuple[int, int, int]]:
@@ -80,39 +77,29 @@ def get_times(text: str) -> list[tuple[int, int, int]]:
 
 def get_usernames(text: str) -> list[str]:
     """Get usernames from text."""
-    re.sub(r"usr:", "", text)
+    text = re.sub(r"usr:", "", text)
 
     return text.split()
 
 
 def get_errors(text: str) -> list[int]:
     """Get errors from text."""
-    return list(map(int, text.lower().split("error")))
+    return list(
+        map(
+            lambda x: int(re.sub(r"error ", "", x, flags=re.IGNORECASE)),
+            re.findall(r"error \d{1,3}", text, flags=re.IGNORECASE),
+        )
+    )
 
 
 def get_addresses(text: str) -> list[str]:
     """Get IPv4 addresses from text."""
-    texty = text.split(" ")
-
-    temp = []
-    for i in texty:
-        if i.count(".") == 3:
-            temp.append(i)
-
-    return temp
+    return re.findall(r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}", text)
 
 
 def get_endpoints(text: str) -> list[str]:
     """Get endpoints from text."""
-    texty = text.split(" ")
-
-    temp = []
-
-    for i in texty:
-        if i.startswith("/"):
-            temp.append(i)
-
-    return temp
+    return re.findall(r"\/[\w&=?%-]+", text)
 
 
 if __name__ == "__main__":
@@ -124,6 +111,11 @@ if __name__ == "__main__":
     print(get_times("[10:53 UTC+3]"))  # -> [(10, 53, 3)]
     print(get_times("[1:43 UTC+0]"))  # -> [(1, 43, 0)]
     print(get_times("[14A3 UTC-4] [14:3 UTC-4]"))  # -> [(14, 3, -4), (14, 3, -4)]
+
+    print(get_times("[24:48 UTC+0]"))
+    print(get_usernames("usr:96NC9yqb"))  # -> ['96NC9yqb']
+
+    print(get_errors("error 404 erRor 502"))  # -> [404]
 
     print(create_table_string(logs))
     # time     | 5:36 AM, 2:48 PM
