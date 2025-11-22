@@ -35,23 +35,25 @@ def create_table_string(text: str) -> str:
     Times in the table should be displayed in UTC(https://et.wikipedia.org/wiki/UTC) time.
     If no items were found, return an empty string.
     """
-    time = get_times("".join(re.findall(r"\[.*\]", text)))
+    time = sorted(set(get_times(text)))
+    print(time)
 
     time_ben = map(
-        lambda x: f"{x[0] - x[2] % 12}:{x[1]} {'AM' if x[0] - x[2] < 12 else 'PM'}",
+        lambda x: f"{x[0] - x[2] % 12 if x[0] - x[2] % 12 else 12}:{x[1]} {'AM' if x[0] - x[2] % 12 < 12 else 'PM'}",
         time,
     )
+    print(", ".join(time_ben))
 
-    usernames = " ".join(get_usernames(text))
+    usernames = ", ".join(sorted(set(get_usernames(text))))
 
-    error = ", ".join(map(str, get_errors(text)))
+    error = ", ".join(map(str, sorted(set(get_errors(text)))))
 
-    ipv4 = ", ".join(get_addresses(text))
+    ipv4 = ", ".join(sorted(set(get_addresses(text))))
 
-    endpointy = ", ".join(get_endpoints(text))
+    endpointy = ", ".join(sorted(set(get_endpoints(text))))
 
     if time_ben and usernames and error and ipv4 and endpointy:
-        return f"""time     | {" ".join(time_ben)}
+        return f"""time     | {", ".join(time_ben)}
 user     | {usernames}
 error    | {error}
 ipv4     | {ipv4}
@@ -69,7 +71,7 @@ def get_times(text: str) -> list[tuple[int, int, int]]:
     :param text: text to search for the times
     :return: list of tuples containing the time and offset
     """
-    input = list(map(lambda x: x.strip("[]"), text.split("] [")))
+    input = re.findall(r"\[(.*)\]?", text)
 
     temp = []
     for i in input:
@@ -126,6 +128,31 @@ if __name__ == "__main__":
     print(get_errors("error 404 erRor 502"))  # -> [404]
 
     print(get_endpoints("//this/oks"))
+
+    print(
+        create_table_string("""[08:30 UTC+2] usr:john error 500 127.0.0.1 /home"))
+            "[14:15 UTC-3] usr:admin error 404 192.168.1.1 /api/users  "
+    [02:25 UTC+0] usr:john error 404 127.0.0.1 /api/login""")
+    )
+
+    print(" ")
+
+    print(
+        create_table_string("""[-1b35 UTC-4] errOR 741
+[24a48 UTC+0] 776.330.579.818
+[02:53 UTC+5] usr:96NC9yqb /aA?Y4pK
+[5b05 UTC-5] ERrOr 700 268.495.856.225
+[24-09 UTC+10] usr:uJV5sf82_ eRrOR 844 715.545.485.989
+[04=54 UTC+3] eRROR 452
+[11=57 UTC-6] 15.822.272.473 error 9
+[15=53 UTC+7] /NBYFaC0 468.793.214.681
+[23-7 UTC+12] /1slr8I
+[07.46 UTC+4] usr:B3HIyLm 119.892.677.533
+
+[0:60 UTC+0] bad
+[0?0 UTC+0] ok
+[0.0 UTC+0] also ok"))""")
+    )
 
     print(create_table_string(logs))
     # time     | 5:36 AM, 2:48 PM
