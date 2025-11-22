@@ -56,6 +56,8 @@ def create_table_string(text: str) -> str:
             [time_s, usernames_s, error_s, ipv4_s, endpoints_s],
         )
     )
+    if result == []:
+        return ""
 
     ben = tuple(len(i[0]) for i in result)
     max_len = max(ben)
@@ -72,7 +74,7 @@ def get_times(text: str) -> list[tuple[int, int, int]]:
     :param text: text to search for the times
     :return: list of tuples containing the time and offset
     """
-    input = re.findall(r"\[(.*)\]?", text)
+    input = text.split("[")
 
     temp = []
     for i in input:
@@ -88,8 +90,7 @@ def get_times(text: str) -> list[tuple[int, int, int]]:
                 int(match.group(2)),
                 int(match.group(3)),
             )
-            if (hour, minute, utc) not in temp:
-                temp.append((hour, minute, utc))
+            temp.append((hour, minute, utc))
 
     return temp
 
@@ -168,6 +169,7 @@ if __name__ == "__main__":
     print(get_times("[14A3 UTC-4] [14:3 UTC-4]"))  # -> [(14, 3, -4), (14, 3, -4)]
 
     print(get_times("[24:48 UTC+0]"))
+    print(get_times("[00:00 UTC+0 [00:00 UTC+0]"))
     print(get_usernames("usr:96NC9yqb usr:bruh"))  # -> ['96NC9yqb']
 
     print(get_errors("error 404 erRor 502"))  # -> [404]
