@@ -95,9 +95,11 @@ def generate_employee_schedules(employees: list, working_hours: list) -> list:
     :param working_hours: list of working hours for each day
     :return: list of employee schedules
     """
-    schedules = [random.choices(working_hours, k=5) for _ in employees]
+    # schedules = [random.choices(working_hours, k=5) for _ in employees]
 
-    return list(zip(employees, *schedules))
+    # return list(zip(employees, *schedules))
+
+    return [[i] + random.choices(working_hours, k=5) for i in employees]
 
 
 # Exercise 6: Spa Product Inventory
@@ -114,7 +116,7 @@ def generate_product_inventory(products: list, initial_quantity: int) -> list:
     :param initial_quantity: initial quantity in stock
     :return: list of product names and quantities
     """
-    return [(i, calculate_product_quantity(initial_quantity, i)) for i in products]
+    return [[i, calculate_product_quantity(initial_quantity, i)] for i in products]
 
 
 def calculate_product_quantity(initial_quantity: int, product: str) -> int:
