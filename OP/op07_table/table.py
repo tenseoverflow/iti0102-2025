@@ -35,24 +35,32 @@ def create_table_string(text: str) -> str:
     Times in the table should be displayed in UTC(https://et.wikipedia.org/wiki/UTC) time.
     If no items were found, return an empty string.
     """
-    time_ben = ", ".join(get_formatted_time(text))
+    time = ", ".join(get_formatted_time(text))
+    time_s = ("time", time) if time else ""
 
     usernames = ", ".join(sorted(set(get_usernames(text))))
+    usernames_s = ("user", usernames) if usernames else ""
 
     error = ", ".join(map(str, sorted(set(get_errors(text)))))
+    error_s = ("error", error) if error else ""
 
     ipv4 = ", ".join(sorted(set(get_addresses(text))))
+    ipv4_s = ("ipv4", ipv4) if ipv4 else ""
 
-    endpointy = ", ".join(sorted(set(get_endpoints(text))))
+    endpoints = ", ".join(sorted(set(get_endpoints(text))))
+    endpoints_s = ("endpoint", endpoints) if endpoints else ""
 
-    if time_ben and usernames and error and ipv4 and endpointy:
-        return f"""time     | {time_ben}
-user     | {usernames}
-error    | {error}
-ipv4     | {ipv4}
-endpoint | {endpointy}"""
-    else:
-        return ""
+    result = list(
+        filter(
+            lambda x: x != "",
+            [time_s, usernames_s, error_s, ipv4_s, endpoints_s],
+        )
+    )
+
+    ben = tuple(len(i[0]) for i in result)
+    max_len = max(ben)
+
+    return "\n".join(f"{i[0].ljust(max_len)} | {i[1]}" for i in result)
 
 
 def get_times(text: str) -> list[tuple[int, int, int]]:
@@ -75,7 +83,13 @@ def get_times(text: str) -> list[tuple[int, int, int]]:
             and 0 <= int(match.group(2)) <= 59
             and -12 <= int(match.group(3)) <= 12
         ):
-            temp.append((int(match.group(1)), int(match.group(2)), int(match.group(3))))
+            hour, minute, utc = (
+                int(match.group(1)),
+                int(match.group(2)),
+                int(match.group(3)),
+            )
+            if (hour, minute, utc) not in temp:
+                temp.append((hour, minute, utc))
 
     return temp
 
