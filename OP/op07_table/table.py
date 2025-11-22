@@ -35,14 +35,7 @@ def create_table_string(text: str) -> str:
     Times in the table should be displayed in UTC(https://et.wikipedia.org/wiki/UTC) time.
     If no items were found, return an empty string.
     """
-    time = sorted(set(get_times(text)))
-    print(time)
-
-    time_ben = map(
-        lambda x: f"{x[0] - x[2] % 12 if x[0] - x[2] % 12 else 12}:{x[1]} {'AM' if x[0] - x[2] % 12 < 12 else 'PM'}",
-        time,
-    )
-    print(", ".join(time_ben))
+    time_ben = ", ".join(get_formatted_time(text))
 
     usernames = ", ".join(sorted(set(get_usernames(text))))
 
@@ -53,7 +46,7 @@ def create_table_string(text: str) -> str:
     endpointy = ", ".join(sorted(set(get_endpoints(text))))
 
     if time_ben and usernames and error and ipv4 and endpointy:
-        return f"""time     | {", ".join(time_ben)}
+        return f"""time     | {time_ben}
 user     | {usernames}
 error    | {error}
 ipv4     | {ipv4}
@@ -112,6 +105,44 @@ def get_endpoints(text: str) -> list[str]:
     return re.findall(r"\/[\w&=?%-/]+", text)
 
 
+def get_formatted_time(text: str) -> list[str]:
+    """Format 24 hour time to the 12 hour time."""
+    time = sorted(set(get_times(text)))
+
+    time_sorted: list[tuple[int, int]] = []
+    for i in range(len(time)):
+        hour, minute, utc = time[i]
+
+        hour = (hour - utc) % 24
+
+        if (hour, minute) in time_sorted:
+            break
+
+        time_sorted.append(
+            (
+                hour,
+                minute,
+            )
+        )
+    time_sorted = sorted(time_sorted, key=lambda x: x[0])
+
+    time_stringified: list[str] = []
+    for i in range(len(time_sorted)):
+        hour, minute = time_sorted[i]
+
+        if hour == 0:
+            time_stringified.append(f"12:{minute:02d} AM")
+        elif hour < 12:
+            time_stringified.append(f"{hour}:{minute:02d} AM")
+        elif hour == 12:
+            time_stringified.append(f"12:{minute:02d} PM")
+        else:
+            hour -= 12
+            time_stringified.append(f"{hour}:{minute:02d} PM")
+
+    return time_stringified
+
+
 if __name__ == "__main__":
     logs = """
             [14?36 UTC+9] /tere eRRoR 418 192.168.0.255
@@ -134,9 +165,7 @@ if __name__ == "__main__":
             "[14:15 UTC-3] usr:admin error 404 192.168.1.1 /api/users  "
     [02:25 UTC+0] usr:john error 404 127.0.0.1 /api/login""")
     )
-
     print(" ")
-
     print(
         create_table_string("""[-1b35 UTC-4] errOR 741
 [24a48 UTC+0] 776.330.579.818
@@ -153,7 +182,7 @@ if __name__ == "__main__":
 [0?0 UTC+0] ok
 [0.0 UTC+0] also ok"))""")
     )
-
+    print(" ")
     print(create_table_string(logs))
     # time     | 5:36 AM, 2:48 PM
     # user     | kasutaja
