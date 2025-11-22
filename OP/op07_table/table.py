@@ -36,23 +36,28 @@ def create_table_string(text: str) -> str:
     If no items were found, return an empty string.
     """
     time = get_times("".join(re.findall(r"\[.*\]", text)))
+
     time_ben = map(
-        lambda x: f"{x[0] - x[2]}:{x[1]} {'AM' if x[0] - x[2] < 12 else 'PM'}", time
-    )  # TODO negative hours ;(
+        lambda x: f"{x[0] - x[2] % 12}:{x[1]} {'AM' if x[0] - x[2] < 12 else 'PM'}",
+        time,
+    )
 
-    usernames = " ".join(re.findall(r"usr:\w+", text))
+    usernames = " ".join(get_usernames(text))
 
-    error = " ".join(map(str, get_errors(text)))
+    error = ", ".join(map(str, get_errors(text)))
 
-    ipv4 = " ".join(get_addresses(text))
+    ipv4 = ", ".join(get_addresses(text))
 
-    endpointy = " ".join(get_endpoints(text))
+    endpointy = ", ".join(get_endpoints(text))
 
-    return f"""time     | {" ".join(time_ben)}
+    if time_ben and usernames and error and ipv4 and endpointy:
+        return f"""time     | {" ".join(time_ben)}
 user     | {usernames}
 error    | {error}
 ipv4     | {ipv4}
 endpoint | {endpointy}"""
+    else:
+        return ""
 
 
 def get_times(text: str) -> list[tuple[int, int, int]]:
@@ -69,7 +74,12 @@ def get_times(text: str) -> list[tuple[int, int, int]]:
     temp = []
     for i in input:
         match = re.match(r"(\d{1,2})\D(\d{1,2})\sUTC([+-]\d{1,2})", i)
-        if match:
+        if (
+            match
+            and 0 <= int(match.group(1)) <= 23
+            and 0 <= int(match.group(2)) <= 59
+            and -12 <= int(match.group(3)) <= 12
+        ):
             temp.append((int(match.group(1)), int(match.group(2)), int(match.group(3))))
 
     return temp
@@ -77,9 +87,7 @@ def get_times(text: str) -> list[tuple[int, int, int]]:
 
 def get_usernames(text: str) -> list[str]:
     """Get usernames from text."""
-    text = re.sub(r"usr:", "", text)
-
-    return text.split()
+    return re.findall(r"usr:(\w+)", text)
 
 
 def get_errors(text: str) -> list[int]:
@@ -99,7 +107,7 @@ def get_addresses(text: str) -> list[str]:
 
 def get_endpoints(text: str) -> list[str]:
     """Get endpoints from text."""
-    return re.findall(r"\/[\w&=?%-]+", text)
+    return re.findall(r"\/[\w&=?%-/]+", text)
 
 
 if __name__ == "__main__":
@@ -113,9 +121,11 @@ if __name__ == "__main__":
     print(get_times("[14A3 UTC-4] [14:3 UTC-4]"))  # -> [(14, 3, -4), (14, 3, -4)]
 
     print(get_times("[24:48 UTC+0]"))
-    print(get_usernames("usr:96NC9yqb"))  # -> ['96NC9yqb']
+    print(get_usernames("usr:96NC9yqb usr:bruh"))  # -> ['96NC9yqb']
 
     print(get_errors("error 404 erRor 502"))  # -> [404]
+
+    print(get_endpoints("//this/oks"))
 
     print(create_table_string(logs))
     # time     | 5:36 AM, 2:48 PM
