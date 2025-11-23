@@ -147,7 +147,7 @@ def create_number_pyramid_right_down(height: int, current=1) -> str:
 
     return (
         (current - 1) * " "
-        + "".join(list(map(str, range(height - current + 1, 0, -1))))
+        + "".join(list(map(str, range(1, height - current + 2))))
         + "\n"
         + create_number_pyramid_right_down(height, current + 1)
     )
