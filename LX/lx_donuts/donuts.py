@@ -131,7 +131,11 @@ def sort_donuts_by_allergies(donut_list: list[Donut]) -> list[str]:
     return list(
         map(
             lambda x: x.name,
-            sorted(donut_list, key=lambda x: (len(x.allergies), x.name), reverse=True),
+            sorted(
+                sorted(donut_list, key=lambda x: x.name),
+                key=lambda t: len(t.allergies),
+                reverse=True,
+            ),
         )
     )
 
