@@ -251,6 +251,8 @@ def create_empty_pyramid(height: int, current=1) -> str:
 
 
 if __name__ == "__main__":
+    """Please work now test!"""
+
     print("\ncreate_simple_pyramid_left:")
     print("expected:\n*\n**\n***\n****")
     print(f"\ngot:\n{create_simple_pyramid_left(4)}")
