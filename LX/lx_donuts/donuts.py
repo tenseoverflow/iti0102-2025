@@ -79,10 +79,7 @@ def list_donuts_starting_with(donut_list: list[Donut], letter: str) -> list[str]
             map(
                 lambda x: x.name,
                 filter(
-                    lambda x: (
-                        x.name.startswith(letter.upper()),
-                        x.name.startswith(letter.lower()),
-                    ),
+                    lambda x: x.name.startswith(letter.upper()),
                     donut_list,
                 ),
             )
@@ -100,7 +97,7 @@ def find_flour_needed_for_baking(donut_list: list[Donut], quantity: int) -> int:
     :param quantity: The quantity of each donut to be baked.
     :return: Total amount of flour needed in grams rounded up.
     """
-    total = list(map(lambda x: int(x.price * 80 * quantity), donut_list))
+    total = list(map(lambda x: x.price * 80 * quantity, donut_list))
     return round(sum(total))
 
 
@@ -115,9 +112,8 @@ def calculate_tip(donut_list: list[Donut], customers: int) -> int:
     :return: Tip amount.
     """
     sugar_donuts = list(filter(lambda x: "sugar" in x.ingredients, donut_list))
-    total_price = sum(map(lambda x: x.price, sugar_donuts))
-    tip = total_price * 0.2 * customers
-    return round(tip)
+    total = sum(map(lambda x: x.price * 0.2, sugar_donuts)) * customers
+    return int(total)
 
 
 def sort_donuts_by_allergies(donut_list: list[Donut]) -> list[str]:
