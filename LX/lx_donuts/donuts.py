@@ -1,5 +1,7 @@
 """Mama's donuteria."""
 
+import math
+
 
 class Donut:
     """Donut class."""
@@ -98,7 +100,7 @@ def find_flour_needed_for_baking(donut_list: list[Donut], quantity: int) -> int:
     :return: Total amount of flour needed in grams rounded up.
     """
     total = list(map(lambda x: x.price * 80 * quantity, donut_list))
-    return round(sum(total))
+    return math.ceil(sum(total))
 
 
 def calculate_tip(donut_list: list[Donut], customers: int) -> int:
@@ -129,7 +131,7 @@ def sort_donuts_by_allergies(donut_list: list[Donut]) -> list[str]:
     return list(
         map(
             lambda x: x.name,
-            sorted(donut_list, key=lambda x: (len(x.allergies), x.name)),
+            sorted(donut_list, key=lambda x: (x.name, len(x.allergies))),
         )
     )
 
