@@ -2,6 +2,7 @@
 
 import time
 from inspect import signature
+from types import NoneType
 
 
 def double(func):
@@ -100,22 +101,27 @@ def catch(*error_classes):
     :param error_classes: The exceptions to catch.
     :return: Inner function.
     """
-    if error_classes:
-        try:
+    func = error_classes[0]
+    if len(error_classes) == 1 and callable(func):
 
-            def wrapper(*args, **kwargs):
-                return (0, error_classes[0])
-        except error_classes as e:
-            return (1, e)
-    else:
-        try:
+        def wrapper(*args, **kwargs):
+            try:
+                return (0, func(*args, **kwargs))
+            except Exception as e:
+                return (1, e)
 
-            def wrapper(*args, **kwargs):
-                return (0,)
-        except Exception as e:
-            return (1, e)
+        return wrapper
 
-    return wrapper
+    def wrapper_outer(func):
+        def wrapper(*args, **kwargs):
+            try:
+                return (0, func(*args, **kwargs))
+            except error_classes as e:
+                return (1, e)
+
+        return wrapper
+
+    return wrapper_outer
 
 
 def enforce_types(func):
@@ -146,18 +152,38 @@ def enforce_types(func):
     def wrapper(*args, **kwargs):
         sig = signature(func)
 
-        for i in args:
-            if type(i) is not sig.parameters[i].annotation:
+        arguments = sig.bind(*args, **kwargs).arguments
+        for i in arguments:
+            typey = sig.parameters[i].annotation
+            if typey is None:
+                typey = NoneType
+
+            if typey is not sig.empty and not isinstance(arguments[i], typey):
                 raise TypeError(
-                    f"Argument {i} must be of type {sig.parameters[i].annotation}, but was {i} of type {type(i)}"
+                    f"Argument {i} must be of type {typey}, but was {arguments[i]} of type {type(arguments[i])}"
+                )
+
+        # kwargs checking too ;)
+        for i in kwargs:
+            typey = sig.parameters[i].annotation
+            if typey is None:
+                typey = NoneType
+
+            if typey is not sig.empty and not isinstance(kwargs[i], typey):
+                raise TypeError(
+                    f"Argument {i} must be of type {typey}, but was {kwargs[i]} of type {type(kwargs[i])}"
                 )
 
         result = func(*args, **kwargs)
 
-        if type(result) is not sig.return_annotation:
+        if sig.return_annotation is not sig.empty and not isinstance(
+            result, sig.return_annotation
+        ):
             raise TypeError(
                 f"Returned value must be of type {sig.return_annotation}, but was {result} of type {type(result)}"
             )
+
+        return result
 
     return wrapper
 
@@ -206,6 +232,12 @@ def no_more_duck_typing(num: int | float, g: None) -> str:
     return str(num)
 
 
+@enforce_types
+def no_more_duck_typing_any(num, g: None):
+    """Test function for @enforce_types."""
+    return str(num)
+
+
 if __name__ == "__main__":
     print(double_me(5))  # 10
     print(double_me("Hello"))  # HelloHello
@@ -243,13 +275,22 @@ if __name__ == "__main__":
     print(no_more_duck_typing(5, None))  # 5
 
     try:
-        print(no_more_duck_typing("5", None))
+        print(no_more_duck_typing("5", None))  # pyright: ignore[reportArgumentType]
         print("TypeError should be thrown, but wasn't.")
     except TypeError as e:
         print(e)  # Argument 'num' must be of type int or float, but was '5' of type str
 
     try:
-        print(no_more_duck_typing(5.0, 2))
+        print(no_more_duck_typing(5.0, 2))  # pyright: ignore[reportArgumentType]
+        print("TypeError should be thrown, but wasn't.")
+    except TypeError as e:
+        print(e)  # Argument 'g' must be of type NoneType, but was 2 of type int
+
+    no_more_duck_typing_any(22, None)
+    print(no_more_duck_typing_any("awdghungawdu", None))
+
+    try:
+        print(no_more_duck_typing_any("awdghungawdu", 2222))
         print("TypeError should be thrown, but wasn't.")
     except TypeError as e:
         print(e)  # Argument 'g' must be of type NoneType, but was 2 of type int
