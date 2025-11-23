@@ -9,6 +9,10 @@ wheels/
 # Virtual environments
 .venv
 
+*.sqlite3
+
 .pytest_cache
 .ruff_cache
 .DS_Store
+
+.idea
