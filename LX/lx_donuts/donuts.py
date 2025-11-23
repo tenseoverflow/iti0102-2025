@@ -30,7 +30,7 @@ def sort_donuts_by_price(donut_list: list[Donut]) -> list[str]:
     :param donut_list: List of Donut objects.
     :return: List of Donut names sorted by price.
     """
-    pass
+    return list(map(lambda x: x.name, sorted(donut_list, key=lambda x: x.price)))
 
 
 def find_least_expensive_donut(donut_list: list[Donut]) -> str:
@@ -40,7 +40,7 @@ def find_least_expensive_donut(donut_list: list[Donut]) -> str:
     :param donut_list: List of Donut objects.
     :return: Name of the least expensive donut.
     """
-    pass
+    return min(donut_list, key=lambda donut: donut.price).name
 
 
 def find_donuts_with_ingredient(donut_list: list[Donut], ingredient: str) -> list[str]:
@@ -51,7 +51,9 @@ def find_donuts_with_ingredient(donut_list: list[Donut], ingredient: str) -> lis
     :param ingredient: Ingredient that donut must contain.
     :return: List of Donut names containing the specified ingredient.
     """
-    pass
+    return list(
+        map(lambda x: x.name, filter(lambda x: ingredient in x.ingredients, donut_list))
+    )
 
 
 def list_donut_names_and_ingredients(donut_list: list[Donut]) -> list[dict]:
@@ -61,7 +63,7 @@ def list_donut_names_and_ingredients(donut_list: list[Donut]) -> list[dict]:
     :param donut_list: List of donut objects.
     :return: List of dictionaries containing donut names and ingredients.
     """
-    pass
+    return list(map(lambda x: {x.name: x.ingredients}, donut_list))
 
 
 def list_donuts_starting_with(donut_list: list[Donut], letter: str) -> list[str]:
@@ -72,7 +74,20 @@ def list_donuts_starting_with(donut_list: list[Donut], letter: str) -> list[str]
     :param letter: The starting letter to filter donut names by.
     :return: List of Donut names sorted alphabetically.
     """
-    pass
+    return sorted(
+        list(
+            map(
+                lambda x: x.name,
+                filter(
+                    lambda x: (
+                        x.name.startswith(letter.upper()),
+                        x.name.startswith(letter.lower()),
+                    ),
+                    donut_list,
+                ),
+            )
+        )
+    )
 
 
 def find_flour_needed_for_baking(donut_list: list[Donut], quantity: int) -> int:
@@ -85,7 +100,8 @@ def find_flour_needed_for_baking(donut_list: list[Donut], quantity: int) -> int:
     :param quantity: The quantity of each donut to be baked.
     :return: Total amount of flour needed in grams rounded up.
     """
-    pass
+    total = list(map(lambda x: int(x.price * 80 * quantity), donut_list))
+    return round(sum(total))
 
 
 def calculate_tip(donut_list: list[Donut], customers: int) -> int:
@@ -98,7 +114,10 @@ def calculate_tip(donut_list: list[Donut], customers: int) -> int:
     :param customers: Number of customers visiting bakery.
     :return: Tip amount.
     """
-    pass
+    sugar_donuts = list(filter(lambda x: "sugar" in x.ingredients, donut_list))
+    total_price = sum(map(lambda x: x.price, sugar_donuts))
+    tip = total_price * 0.2 * customers
+    return round(tip)
 
 
 def sort_donuts_by_allergies(donut_list: list[Donut]) -> list[str]:
@@ -111,7 +130,12 @@ def sort_donuts_by_allergies(donut_list: list[Donut]) -> list[str]:
     :param donut_list: List of Donut objects.
     :return: List of Donut names sorted by allergies and then alphabetically.
     """
-    pass
+    return list(
+        map(
+            lambda x: x.name,
+            sorted(donut_list, key=lambda x: (len(x.allergies), x.name)),
+        )
+    )
 
 
 def calculate_profit_per_day(
@@ -125,7 +149,13 @@ def calculate_profit_per_day(
     :param cost_per_donut: The cost to make each donut.
     :return: Profit per day rounded down.
     """
-    pass
+    return int(
+        sum(
+            list(
+                map(lambda x: (x.price - cost_per_donut) * quantity_per_day, donut_list)
+            )
+        )
+    )
 
 
 def find_most_popular_donut(donut_list: list[Donut]) -> str:
@@ -137,7 +167,7 @@ def find_most_popular_donut(donut_list: list[Donut]) -> str:
     :param donut_list: List of Donut objects.
     :return: The name of the most popular donut.
     """
-    pass
+    return min(donut_list, key=lambda x: (len(x.allergies), x.price)).name
 
 
 def sort_donuts_alphabetically_by_name(donut_list: list[Donut]) -> list[str]:
@@ -147,7 +177,7 @@ def sort_donuts_alphabetically_by_name(donut_list: list[Donut]) -> list[str]:
     :param donut_list: List of Donut objects.
     :return: List of Donut names sorted alphabetically.
     """
-    pass
+    return sorted(list(map(lambda x: x.name, donut_list)))
 
 
 def find_donuts_costing_more_than(
@@ -160,7 +190,9 @@ def find_donuts_costing_more_than(
     :param price_threshold: The minimum price threshold.
     :return: List of Donut names that cost more than the specified threshold.
     """
-    pass
+    return list(
+        map(lambda x: x.name, filter(lambda x: x.price > price_threshold, donut_list))
+    )
 
 
 def find_donuts_with_no_allergy(donut_list: list[Donut], allergy: str) -> list[str]:
@@ -171,7 +203,9 @@ def find_donuts_with_no_allergy(donut_list: list[Donut], allergy: str) -> list[s
     :param allergy: The allergy to exclude.
     :return: List of Donut names with no occurrence of the specified allergy.
     """
-    pass
+    return list(
+        map(lambda x: x.name, filter(lambda x: allergy not in x.allergies, donut_list))
+    )
 
 
 if __name__ == "__main__":
