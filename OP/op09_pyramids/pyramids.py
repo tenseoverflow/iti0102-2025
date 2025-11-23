@@ -92,6 +92,9 @@ def create_number_pyramid_right(height: int, current=1) -> str:
     :param current: Keeping track of current layer.
     :return: Pyramid.
     """
+    if height == 0:
+        return ""
+
     if height == current:
         return "".join(list(map(str, range(height, 0, -1))))
 
@@ -142,6 +145,9 @@ def create_number_pyramid_right_down(height: int, current=1) -> str:
     :param current: Keeping track of current layer.
     :return: Pyramid.
     """
+    if height == 0:
+        return ""
+
     if height == current:
         return (height - 1) * " " + "1"
 
@@ -318,3 +324,6 @@ if __name__ == "__main__":
     print("\ncreate_empty_pyramid:")
     print("expected:\n   *\n  * *\n *   *\n*******")
     print(f"\ngot:\n{create_empty_pyramid(4)}")
+
+    print(create_number_pyramid_right_down(0))
+    print(create_number_pyramid_right(0))
