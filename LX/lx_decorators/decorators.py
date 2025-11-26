@@ -171,29 +171,26 @@ def enforce_types(func):
                 )
 
         # kwargs checking too ;)
-        for i in kwargs:
-            typey = sig.parameters[i].annotation
+        # for i in kwargs:
+        #     typey = sig.parameters[i].annotation
 
-            typey_format = str(typey).split(" | ")
-            if len(typey_format) > 1:
-                typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
-            else:
-                typey_format = typey_format[0]
+        #     typey_format = str(typey).split(" | ")
+        #     if len(typey_format) > 1:
+        #         typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
+        #     else:
+        #         typey_format = typey_format[0]
 
-            if typey is None:
-                typey = NoneType
+        #     if typey is None:
+        #         typey = NoneType
 
-            if typey is not sig.empty and not isinstance(kwargs[i], typey):
-                raise TypeError(
-                    f"Argument '{i}' must be of type {typey_format}, but was '{kwargs[i]}' of type {str(type(kwargs[i]))[8:-2]}"
-                )
+        #     if typey is not sig.empty and not isinstance(kwargs[i], typey):
+        #         raise TypeError(
+        #             f"Argument '{i}' must be of type {typey_format}, but was '{kwargs[i]}' of type {str(type(kwargs[i]))[8:-2]}"
+        #         )
 
         result = func(*args, **kwargs)
 
-        resulty = sig.return_annotation
-
-        if resulty is None:
-            resulty = NoneType
+        resulty = NoneType if sig.return_annotation is None else sig.return_annotation
 
         if sig.return_annotation is not sig.empty and not isinstance(result, resulty):
             typey_format = str(sig.return_annotation).split(" | ")
