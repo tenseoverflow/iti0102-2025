@@ -108,7 +108,7 @@ def catch(*error_classes):
             try:
                 return (0, func(*args, **kwargs))
             except Exception as e:
-                return (1, e)
+                return (1, e.__class__)
 
         return wrapper
 
@@ -117,7 +117,7 @@ def catch(*error_classes):
             try:
                 return (0, func(*args, **kwargs))
             except error_classes as e:
-                return (1, e)
+                return (1, e.__class__)
 
         return wrapper
 
@@ -155,32 +155,55 @@ def enforce_types(func):
         arguments = sig.bind(*args, **kwargs).arguments
         for i in arguments:
             typey = sig.parameters[i].annotation
+
+            typey_format = str(typey).split(" | ")
+            if len(typey_format) > 1:
+                typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
+            else:
+                typey_format = typey_format[0]
+
             if typey is None:
                 typey = NoneType
 
             if typey is not sig.empty and not isinstance(arguments[i], typey):
                 raise TypeError(
-                    f"Argument {i} must be of type {typey}, but was {arguments[i]} of type {type(arguments[i])}"
+                    f"Argument '{i}' must be of type {typey_format}, but was '{arguments[i]}' of type {str(type(arguments[i]))[8:-2]}"
                 )
 
         # kwargs checking too ;)
         for i in kwargs:
             typey = sig.parameters[i].annotation
+
+            typey_format = str(typey).split(" | ")
+            if len(typey_format) > 1:
+                typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
+            else:
+                typey_format = typey_format[0]
+
             if typey is None:
                 typey = NoneType
 
             if typey is not sig.empty and not isinstance(kwargs[i], typey):
                 raise TypeError(
-                    f"Argument {i} must be of type {typey}, but was {kwargs[i]} of type {type(kwargs[i])}"
+                    f"Argument '{i}' must be of type {typey_format}, but was '{kwargs[i]}' of type {str(type(kwargs[i]))[8:-2]}"
                 )
 
         result = func(*args, **kwargs)
 
-        if sig.return_annotation is not sig.empty and not isinstance(
-            result, sig.return_annotation
-        ):
+        resulty = sig.return_annotation
+
+        if resulty is None:
+            resulty = NoneType
+
+        if sig.return_annotation is not sig.empty and not isinstance(result, resulty):
+            typey_format = str(sig.return_annotation).split(" | ")
+            if len(typey_format) > 1:
+                typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
+            else:
+                typey_format = typey_format[0]
+
             raise TypeError(
-                f"Returned value must be of type {sig.return_annotation}, but was {result} of type {type(result)}"
+                f"Returned value must be of type {typey_format}, but was {result} of type {type(result)}"
             )
 
         return result
