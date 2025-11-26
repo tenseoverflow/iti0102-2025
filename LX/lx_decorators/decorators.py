@@ -56,12 +56,12 @@ def memoize(func):
     """
     cached = {}
 
-    def wrapper(*args, **kwargs):
-        if args in cached:
-            return cached[args]
+    def wrapper(an_int):
+        if an_int in cached:
+            return cached[an_int]
 
-        result = func(*args, **kwargs)
-        cached[args] = result
+        result = func(an_int)
+        cached[an_int] = result
         return result
 
     return wrapper
