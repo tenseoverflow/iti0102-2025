@@ -167,7 +167,7 @@ def enforce_types(func):
 
             if typey is not sig.empty and not isinstance(arguments[i], typey):
                 raise TypeError(
-                    f"Argument '{i}' must be of type {typey_format}, but was '{arguments[i]}' of type {str(type(arguments[i]))[8:-2]}"
+                    f"Argument '{i}' must be of type {typey_format}, but was {arguments[i]} of type {str(type(arguments[i]))[8:-2]}"
                 )
 
         # kwargs checking too ;)
@@ -200,7 +200,7 @@ def enforce_types(func):
                 typey_format = typey_format[0]
 
             raise TypeError(
-                f"Returned value must be of type {typey_format}, but was {result} of type {type(result)}"
+                f"Returned value must be of type {typey_format}, but was {result} of type {str(type(result))[8:-2]}"
             )
 
         return result
