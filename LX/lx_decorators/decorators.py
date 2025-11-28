@@ -103,7 +103,10 @@ def catch(*error_classes):
     :param error_classes: The exceptions to catch.
     :return: Inner function.
     """
-    if len(error_classes) == 1 and not issubclass(error_classes[0], BaseException):
+    if len(error_classes) == 1 and not (
+        isinstance(error_classes[0], type)
+        or issubclass(error_classes[0], BaseException)
+    ):
 
         def wrapper(*args, **kwargs):
             try:
