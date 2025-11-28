@@ -37,9 +37,7 @@ def stopwatch(func):
         time_start = time.time()
         result = func(*args, **kwargs)
         time_stop = time.time()
-        print(
-            f"It took {(time_stop - time_start):.5f} seconds for {func.__name__} to run."
-        )
+        print(f"It took {time_stop - time_start} seconds for {func.__name__} to run.")
         return result
 
     return wrapper
@@ -105,7 +103,15 @@ def catch(*error_classes):
     :param error_classes: The exceptions to catch.
     :return: Inner function.
     """
-    if len(error_classes) == 1 and callable(error_classes[0]):
+    # Check if @catch is used without arguments (function passed directly)
+    if (
+        len(error_classes) == 1
+        and callable(error_classes[0])
+        and not (
+            isinstance(error_classes[0], type)
+            and issubclass(error_classes[0], BaseException)
+        )
+    ):
 
         def wrapper(*args, **kwargs):
             try:
@@ -170,6 +176,9 @@ def enforce_types(func):
             else:
                 typey_format = typey.__name__
 
+            if isinstance(arguments[i], str):
+                result = f"'{arguments[i]}'"
+
             if typey is not sig.empty and not isinstance(arguments[i], typey):
                 raise TypeError(
                     f"Argument '{i}' must be of type {typey_format}, but was {arguments[i]} of type {type(arguments[i]).__name__}"
@@ -186,6 +195,9 @@ def enforce_types(func):
                 typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
             else:
                 typey_format = resulty.__name__
+
+            if isinstance(result, str):
+                result = f"'{result}'"
 
             raise TypeError(
                 f"Returned value must be of type {typey_format}, but was {result} of type {type(result).__name__}"
