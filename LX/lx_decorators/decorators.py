@@ -3,7 +3,7 @@
 import time
 from inspect import signature
 from types import NoneType
-from typing import Union
+from typing import Union, get_args
 
 
 def double(func):
@@ -161,7 +161,8 @@ def enforce_types(func):
             )
 
             if isinstance(typey, Union):
-                typey_format = str(typey).split(" | ")
+                typey = get_args(typey)
+                typey_format = list(map(lambda x: x.__name__, typey))
                 typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
             else:
                 typey_format = typey.__name__
