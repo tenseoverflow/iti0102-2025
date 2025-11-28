@@ -3,7 +3,7 @@
 import time
 from inspect import signature
 from types import NoneType
-from typing import Union, get_args
+from typing import get_args
 
 
 def double(func):
@@ -37,7 +37,9 @@ def stopwatch(func):
         time_start = time.time()
         result = func(*args, **kwargs)
         time_stop = time.time()
-        print(f"It took {time_stop - time_start} seconds for {func.__name__} to run.")
+        print(
+            f"It took {(time_stop - time_start):.5f} seconds for {func.__name__} to run."
+        )
         return result
 
     return wrapper
@@ -77,10 +79,11 @@ def read_data(func):
     :param func: The decorated function.
     :return: Inner function.
     """
-    with open("data.txt", "r") as f:
-        data = f.readlines()
 
     def wrapper(*args, **kwargs):
+        with open("data.txt", "r") as f:
+            data = f.readlines()
+
         result = func(data, *args, **kwargs)
         return result
 
@@ -102,7 +105,7 @@ def catch(*error_classes):
     :param error_classes: The exceptions to catch.
     :return: Inner function.
     """
-    if len(error_classes) == 1:
+    if len(error_classes) == 1 and callable(error_classes[0]):
 
         def wrapper(*args, **kwargs):
             try:
@@ -160,9 +163,9 @@ def enforce_types(func):
                 else sig.parameters[i].annotation
             )
 
-            if isinstance(typey, Union):
-                typey = get_args(typey)
-                typey_format = list(map(lambda x: x.__name__, typey))
+            typeys = get_args(typey)
+            if typeys:
+                typey_format = list(map(lambda x: x.__name__, typeys))
                 typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
             else:
                 typey_format = typey.__name__
@@ -177,11 +180,12 @@ def enforce_types(func):
         resulty = NoneType if sig.return_annotation is None else sig.return_annotation
 
         if resulty is not sig.empty and not isinstance(result, resulty):
-            typey_format = str(resulty).split(" | ")
-            if len(typey_format) > 1:
+            resultys = get_args(resulty)
+            if resultys:
+                typey_format = list(map(lambda x: x.__name__, resultys))
                 typey_format = ", ".join(typey_format[:-1]) + " or " + typey_format[-1]
             else:
-                typey_format = typey_format[0]
+                typey_format = resulty.__name__
 
             raise TypeError(
                 f"Returned value must be of type {typey_format}, but was {result} of type {type(result).__name__}"
