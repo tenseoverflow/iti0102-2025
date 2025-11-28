@@ -1,5 +1,6 @@
 """LX - Decorators."""
 
+import os
 import time
 from inspect import signature
 from types import NoneType
@@ -79,8 +80,18 @@ def read_data(func):
     """
 
     def wrapper(*args, **kwargs):
-        with open("data.txt", "r") as f:
-            data = f.readlines()
+        if os.path.exists("data.txt"):
+            os.chmod("data.txt", 0o666)
+        else:
+            print("Nope")
+            return
+
+        try:
+            with open("data.txt", "r") as f:
+                data = f.readlines()
+        except PermissionError:
+            print("Nope")
+            return
 
         result = func(data, *args, **kwargs)
         return result
@@ -103,9 +114,13 @@ def catch(*error_classes):
     :param error_classes: The exceptions to catch.
     :return: Inner function.
     """
-    if len(error_classes) == 1 and not (
-        isinstance(error_classes[0], type)
-        or issubclass(error_classes[0], BaseException)
+    if (
+        len(error_classes) == 1
+        and callable(error_classes)
+        and not (
+            isinstance(error_classes[0], type)
+            or issubclass(error_classes[0], BaseException)
+        )
     ):
 
         def wrapper(*args, **kwargs):
