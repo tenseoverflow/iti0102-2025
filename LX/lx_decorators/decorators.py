@@ -103,15 +103,7 @@ def catch(*error_classes):
     :param error_classes: The exceptions to catch.
     :return: Inner function.
     """
-    # Check if @catch is used without arguments (function passed directly)
-    if (
-        len(error_classes) == 1
-        and callable(error_classes[0])
-        and not (
-            isinstance(error_classes[0], type)
-            and issubclass(error_classes[0], BaseException)
-        )
-    ):
+    if len(error_classes) == 1 and not issubclass(error_classes[0], BaseException):
 
         def wrapper(*args, **kwargs):
             try:
@@ -176,10 +168,10 @@ def enforce_types(func):
             else:
                 typey_format = typey.__name__
 
-            if isinstance(arguments[i], str):
-                result = f"'{arguments[i]}'"
-
             if typey is not sig.empty and not isinstance(arguments[i], typey):
+                if isinstance(arguments[i], str):
+                    arguments[i] = f"'{arguments[i]}'"
+
                 raise TypeError(
                     f"Argument '{i}' must be of type {typey_format}, but was {arguments[i]} of type {type(arguments[i]).__name__}"
                 )
