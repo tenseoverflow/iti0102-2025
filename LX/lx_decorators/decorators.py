@@ -116,10 +116,10 @@ def catch(*error_classes):
     """
     if (
         len(error_classes) == 1
-        and callable(error_classes)
+        and callable(error_classes[0])
         and not (
             isinstance(error_classes[0], type)
-            or issubclass(error_classes[0], BaseException)
+            and issubclass(error_classes[0], BaseException)
         )
     ):
 
