@@ -21,7 +21,7 @@ class Crewmate:
         return self.protected
 
     def __repr__(self):
-        return f"{self.__class__.__name__} {self.color} tasks left: {self.tasks}."
+        return f"{self.__class__.__name__} {self.color}, tasks left: {self.tasks}."
 
     def complete_task(self):
         if self.alive and self.tasks >= 1:
@@ -45,7 +45,7 @@ class GuardianAngel(Crewmate):
     """Guardian Angel."""
 
     def __repr__(self):
-        return f"Guardian Angel {self.color} tasks left: {self.tasks}."
+        return f"Guardian Angel {self.color}, tasks left: {self.tasks}."
 
     def __init__(self, color: str, tasks: int = 0):
         super().__init__(color, tasks)
@@ -83,14 +83,14 @@ class Impostor(Crewmate):
         self.kills = 0
 
     def kill_crewmate(self, crewmate: Crewmate):
-        if crewmate.alive and not crewmate.protected:
+        if crewmate.alive and not crewmate.protected and crewmate.__class__ != Impostor:
             crewmate.alive = False
             self.kills += 1
             return True
-        elif crewmate.protected:
+        elif crewmate.protected and crewmate.__class__ != Impostor:
             crewmate.protected = False
-        else:
-            return False
+
+        return False
 
     def complete_task(self):
         return False
@@ -104,6 +104,9 @@ class Spaceship:
 
     def __init__(self) -> None:
         self.crewmates: list = []
+
+    def get_alive_players(self):
+        return [i for i in (self.crewmates) if i.alive]
 
     def get_crewmate_list(self):
         return sorted(self.crewmates, key=lambda x: x.alive)
@@ -128,10 +131,13 @@ class Spaceship:
             return False
 
     def sort_crewmates_by_remaining_tasks(self):
-        return sorted(self.crewmates, key=lambda x: x.tasks)
+        return sorted(
+            filter(lambda y: y.__class__ != Impostor, self.get_alive_players()),
+            key=lambda x: x.tasks,
+        )
 
     def sort_impostors_by_kills(self):
-        return sorted(self.crewmates, key=lambda x: x.__class__ == Impostor and x.kills)
+        return sorted(self.get_impostor_list(), key=lambda x: x.kills, reverse=True)
 
     def get_regular_crewmates(self):
         return list(filter(lambda x: x.__class__ == Crewmate, self.crewmates))
@@ -140,16 +146,13 @@ class Spaceship:
         if crewmate.__class__ == Impostor:
             return "Impostor"
         else:
-            return crewmate
+            return str(crewmate.__class__.__name__)
 
     def get_crewmate_with_least_tasks_remaining(self):
         return min(self.crewmates, key=lambda x: x.tasks)
 
     def get_impostor_with_most_kills(self):
         return max(self.crewmates, key=lambda x: x.__class__ == Impostor and x.kills)
-
-    def get_alive_players(self):
-        return [i for i in (self.crewmates) if i.alive]
 
     def get_player_list(self):
         return [i for i in (self.crewmates)]
