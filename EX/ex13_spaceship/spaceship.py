@@ -144,7 +144,7 @@ class Spaceship:
     def get_dead_players(self):
         return sorted(
             filter(
-                lambda y: not y.alive,
+                lambda y: not y.alive and y.__class__ != Impostor,
                 self.get_player_list(),
             ),
             key=lambda x: (x.tasks, x.color),
