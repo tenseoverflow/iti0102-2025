@@ -78,7 +78,12 @@ class Altruist(Crewmate):
     """Altruist."""
 
     def revive_crewmate(self, crewmate: Crewmate):
-        if self.alive and not crewmate.alive and crewmate.spaceship is self.spaceship:
+        if (
+            self.alive
+            and not crewmate.alive
+            and crewmate.spaceship is self.spaceship
+            and crewmate.__class__ != Impostor
+        ):
             crewmate.alive = True
             if not self.protected:
                 self.alive = False
@@ -98,6 +103,7 @@ class Impostor(Crewmate):
     def kill_crewmate(self, crewmate: Crewmate):
         if (
             self.alive
+            and crewmate.alive
             and crewmate.spaceship is self.spaceship
             and crewmate.__class__ != Impostor
         ):
@@ -129,20 +135,20 @@ class Spaceship:
     def get_alive_players(self):
         return sorted(
             filter(lambda y: y.alive, self.get_player_list()),
-            key=lambda x: x.color,
+            key=lambda x: (x.tasks, x.color),
         )
 
     def get_dead_players(self):
         return sorted(
-            filter(lambda y: not y.alive, self.get_player_list()),
-            key=lambda x: x.color,
+            filter(
+                lambda y: not y.alive,
+                self.get_player_list(),
+            ),
+            key=lambda x: (x.tasks, x.color),
         )
 
     def get_crewmate_list(self):
-        return sorted(
-            filter(lambda x: x.__class__ != Impostor, self.crewmates),
-            key=lambda x: x.color,
-        )
+        return sorted(self.crewmates, key=lambda x: x.alive)
 
     def get_impostor_list(self):
         return sorted(
