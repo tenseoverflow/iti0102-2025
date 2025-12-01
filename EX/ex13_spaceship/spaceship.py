@@ -53,6 +53,7 @@ class GuardianAngel(Crewmate):
 
     def __init__(self, color: str, tasks: int = 0):
         super().__init__(color, tasks)
+        self.protected_crewmate = None
 
     def protect_crewmate(self, crewmate_to_protect: Crewmate):
         if (
@@ -61,7 +62,13 @@ class GuardianAngel(Crewmate):
             and not crewmate_to_protect.protected
             and crewmate_to_protect.spaceship is self.spaceship
         ):
-            crewmate_to_protect.protected = True
+            if self.protected_crewmate:
+                self.protected_crewmate.protected = False
+                self.protected_crewmate = crewmate_to_protect
+                crewmate_to_protect.protected = True
+            else:
+                self.protected_crewmate = crewmate_to_protect
+                crewmate_to_protect.protected = True
             return True
         else:
             return False
@@ -122,13 +129,13 @@ class Spaceship:
     def get_alive_players(self):
         return sorted(
             filter(lambda y: y.alive, self.get_player_list()),
-            key=lambda x: (x.tasks, x.color),
+            key=lambda x: (x.color, x.tasks),
         )
 
     def get_dead_players(self):
         return sorted(
             filter(lambda y: not y.alive, self.get_player_list()),
-            key=lambda x: (x.tasks, x.color),
+            key=lambda x: (x.color, x.tasks),
         )
 
     def get_crewmate_list(self):
