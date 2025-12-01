@@ -83,7 +83,6 @@ class Impostor(Crewmate):
 
     def __init__(self, color: str, tasks: int = 0):
         super().__init__(color, tasks)
-        self.protected = False
         self.kills = 0
 
     def kill_crewmate(self, crewmate: Crewmate):
@@ -114,14 +113,18 @@ class Spaceship:
     def __init__(self) -> None:
         self.crewmates: list = []
 
+    def get_player_list(self):
+        return [i for i in (self.crewmates)]
+
     def get_alive_players(self):
         return sorted(
-            tuple(i for i in self.crewmates if i.alive), key=lambda x: x.tasks
+            filter(lambda y: y.alive, self.get_player_list()), key=lambda x: x.tasks
         )
 
     def get_dead_players(self):
         return sorted(
-            tuple(i for i in self.crewmates if not i.alive), key=lambda x: x.tasks
+            filter(lambda y: not y.alive, self.get_player_list()),
+            key=lambda x: x.tasks,
         )
 
     def get_crewmate_list(self):
@@ -166,10 +169,7 @@ class Spaceship:
         return min(self.crewmates, key=lambda x: x.tasks)
 
     def get_impostor_with_most_kills(self):
-        return max(self.crewmates, key=lambda x: x.__class__ == Impostor and x.kills)
-
-    def get_player_list(self):
-        return [i for i in (self.crewmates)]
+        return max(self.get_impostor_list(), key=lambda x: x.kills)
 
 
 if __name__ == "__main__":
