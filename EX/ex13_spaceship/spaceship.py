@@ -38,8 +38,11 @@ class Sheriff(Crewmate):
     def kill_impostor(self, crewmate: Crewmate):
         if self.alive and crewmate.spaceship is self.spaceship:
             if crewmate.__class__ == Impostor and crewmate.alive:
-                crewmate.alive = False
-                return True
+                if not crewmate.protected:
+                    crewmate.alive = False
+                    return True
+                crewmate.protected = False
+                return False
             else:
                 self.alive = False
         return False
