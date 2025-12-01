@@ -37,8 +37,10 @@ class Sheriff(Crewmate):
 
     def kill_impostor(self, crewmate: Crewmate):
         if crewmate.spaceship is self.spaceship:
-            if crewmate.__class__ == Impostor:
+            if crewmate.__class__ == Impostor and not crewmate.protected:
                 crewmate.alive = False
+            elif crewmate.__class__ == Impostor and crewmate.protected:
+                crewmate.protected = False
             else:
                 self.alive = False
 
@@ -118,13 +120,13 @@ class Spaceship:
 
     def get_alive_players(self):
         return sorted(
-            filter(lambda y: y.alive, self.get_player_list()), key=lambda x: x.tasks
+            filter(lambda y: y.alive, self.get_player_list()), key=lambda x: x.color
         )
 
     def get_dead_players(self):
         return sorted(
             filter(lambda y: not y.alive, self.get_player_list()),
-            key=lambda x: x.tasks,
+            key=lambda x: x.color,
         )
 
     def get_crewmate_list(self):
@@ -133,7 +135,7 @@ class Spaceship:
     def get_impostor_list(self):
         return sorted(
             filter(lambda x: x.__class__ == Impostor, self.crewmates),
-            key=lambda y: y.alive,
+            key=lambda y: y.color,
         )
 
     def add_crewmate(self, crewmate: Crewmate):
