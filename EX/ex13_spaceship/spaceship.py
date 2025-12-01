@@ -62,6 +62,7 @@ class GuardianAngel(Crewmate):
             and crewmate_to_protect.spaceship is self.spaceship
         ):
             crewmate_to_protect.protected = True
+            return True
         else:
             return False
 
@@ -120,13 +121,14 @@ class Spaceship:
 
     def get_alive_players(self):
         return sorted(
-            filter(lambda y: y.alive, self.get_player_list()), key=lambda x: x.tasks
+            filter(lambda y: y.alive, self.get_player_list()),
+            key=lambda x: (x.tasks, x.color),
         )
 
     def get_dead_players(self):
         return sorted(
             filter(lambda y: not y.alive, self.get_player_list()),
-            key=lambda x: x.tasks,
+            key=lambda x: (x.tasks, x.color),
         )
 
     def get_crewmate_list(self):
