@@ -35,7 +35,7 @@ class Sheriff(Crewmate):
     """Sheriff."""
 
     def kill_impostor(self, crewmate: Crewmate):
-        if crewmate.__str__ == "impostor":
+        if crewmate.__class__ == Impostor:
             crewmate.alive = False
         else:
             self.alive = False
@@ -80,6 +80,7 @@ class Impostor(Crewmate):
 
     def __init__(self, color: str, tasks: int = 0):
         super().__init__(color, tasks)
+        self.protected = False
         self.kills = 0
 
     def kill_crewmate(self, crewmate: Crewmate):
@@ -143,8 +144,8 @@ class Spaceship:
         return list(filter(lambda x: x.__class__ == Crewmate, self.crewmates))
 
     def get_role_of_player(self, crewmate: Crewmate):
-        if crewmate.__class__ == Impostor:
-            return "Impostor"
+        if crewmate.__class__ == GuardianAngel:
+            return "Guardian Angel"
         else:
             return str(crewmate.__class__.__name__)
 
