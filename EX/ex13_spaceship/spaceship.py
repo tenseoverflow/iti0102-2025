@@ -148,10 +148,14 @@ class Spaceship:
         )
 
     def add_crewmate(self, crewmate: Crewmate):
-        if (
-            crewmate.color not in (i.color for i in self.crewmates)
-            and len(list(filter(lambda x: x.__class__ == Impostor, self.crewmates))) < 3
-        ):
+        if crewmate.color not in (i.color for i in self.crewmates):
+            if (
+                crewmate.__class__ == Impostor
+                and len(list(filter(lambda x: x.__class__ == Impostor, self.crewmates)))
+                >= 3
+            ):
+                return False
+
             crewmate.spaceship = self  # pyright: ignore[reportAttributeAccessIssue]
             self.crewmates.append(crewmate)
             return True
