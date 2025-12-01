@@ -41,10 +41,13 @@ class Sheriff(Crewmate):
                 if not crewmate.protected:
                     crewmate.alive = False
                     return True
-                crewmate.protected = False
-                return False
+                else:
+                    crewmate.protected = False
+                    return False
             else:
-                if not self.protected:
+                if self.protected:
+                    self.protected = False
+                else:
                     self.alive = False
         return False
 
@@ -147,7 +150,10 @@ class Spaceship:
         )
 
     def get_crewmate_list(self):
-        return sorted(self.crewmates, key=lambda x: x.alive)
+        return sorted(
+            filter(lambda x: x.__class__ != Impostor, self.crewmates),
+            key=lambda x: x.color,
+        )
 
     def get_impostor_list(self):
         return sorted(
