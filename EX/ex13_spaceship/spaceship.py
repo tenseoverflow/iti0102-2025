@@ -36,11 +36,13 @@ class Sheriff(Crewmate):
     """Sheriff."""
 
     def kill_impostor(self, crewmate: Crewmate):
-        if crewmate.spaceship is self.spaceship:
+        if self.alive and crewmate.spaceship is self.spaceship:
             if crewmate.__class__ == Impostor:
                 crewmate.alive = False
+                return True
             else:
                 self.alive = False
+        return False
 
 
 class GuardianAngel(Crewmate):
