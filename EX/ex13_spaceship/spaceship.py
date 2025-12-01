@@ -134,15 +134,15 @@ class Spaceship:
 
     def get_dead_players(self):
         return sorted(
-            filter(
-                lambda y: not y.alive,
-                self.get_player_list(),
-            ),
+            filter(lambda y: not y.alive, self.get_player_list()),
             key=lambda x: (x.tasks, x.color),
         )
 
     def get_crewmate_list(self):
-        return sorted(self.crewmates, key=lambda x: x.alive)
+        return sorted(
+            filter(lambda x: x.__class__ != Impostor, self.crewmates),
+            key=lambda x: x.color,
+        )
 
     def get_impostor_list(self):
         return sorted(
