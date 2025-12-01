@@ -10,6 +10,7 @@ class Crewmate:
         self.tasks = tasks
         self.alive = True
         self.protected = False
+        self.spaceship = None
 
     def get_color(self):
         return self.color
@@ -35,10 +36,11 @@ class Sheriff(Crewmate):
     """Sheriff."""
 
     def kill_impostor(self, crewmate: Crewmate):
-        if crewmate.__class__ == Impostor:
-            crewmate.alive = False
-        else:
-            self.alive = False
+        if crewmate.spaceship is self.spaceship:
+            if crewmate.__class__ == Impostor:
+                crewmate.alive = False
+            else:
+                self.alive = False
 
 
 class GuardianAngel(Crewmate):
@@ -55,6 +57,7 @@ class GuardianAngel(Crewmate):
             not self.alive
             and crewmate_to_protect.alive
             and not crewmate_to_protect.protected
+            and crewmate_to_protect.spaceship is self.spaceship
         ):
             crewmate_to_protect.protected = True
         else:
@@ -65,7 +68,7 @@ class Altruist(Crewmate):
     """Altruist."""
 
     def revive_crewmate(self, crewmate: Crewmate):
-        if self.alive and not crewmate.alive:
+        if self.alive and not crewmate.alive and crewmate.spaceship is self.spaceship:
             crewmate.alive = True
             if not self.protected:
                 self.alive = False
@@ -84,12 +87,17 @@ class Impostor(Crewmate):
         self.kills = 0
 
     def kill_crewmate(self, crewmate: Crewmate):
-        if crewmate.alive and not crewmate.protected and crewmate.__class__ != Impostor:
-            crewmate.alive = False
-            self.kills += 1
-            return True
-        elif crewmate.protected and crewmate.__class__ != Impostor:
-            crewmate.protected = False
+        if crewmate.spaceship is self.spaceship:
+            if (
+                crewmate.alive
+                and not crewmate.protected
+                and crewmate.__class__ != Impostor
+            ):
+                crewmate.alive = False
+                self.kills += 1
+                return True
+            elif crewmate.protected and crewmate.__class__ != Impostor:
+                crewmate.protected = False
 
         return False
 
@@ -107,7 +115,14 @@ class Spaceship:
         self.crewmates: list = []
 
     def get_alive_players(self):
-        return [i for i in (self.crewmates) if i.alive]
+        return sorted(
+            tuple(i for i in self.crewmates if i.alive), key=lambda x: x.tasks
+        )
+
+    def get_dead_players(self):
+        return sorted(
+            tuple(i for i in self.crewmates if not i.alive), key=lambda x: x.tasks
+        )
 
     def get_crewmate_list(self):
         return sorted(self.crewmates, key=lambda x: x.alive)
@@ -118,14 +133,12 @@ class Spaceship:
             key=lambda y: y.alive,
         )
 
-    def get_dead_players(self):
-        return [i for i in (self.crewmates) if not i.alive]
-
     def add_crewmate(self, crewmate: Crewmate):
         if (
             crewmate.color not in (i.color for i in self.crewmates)
             and len(list(filter(lambda x: x.__class__ == Impostor, self.crewmates))) < 3
         ):
+            crewmate.spaceship = self  # pyright: ignore[reportAttributeAccessIssue]
             self.crewmates.append(crewmate)
             return True
         else:
