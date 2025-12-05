@@ -297,7 +297,7 @@ class Ticket:
 
         Format the string as: "Ticket #{id} for {ride_name} (€{price})"
         """
-        return f"Ticket #{self.get_id()} for {self.get_ride()} (€{self.get_price()})"
+        return f"Ticket #{self.get_id()} for {self.get_ride().get_ride_name()} (€{self.get_price()})"
 
 
 class LinnanMaki:
@@ -378,6 +378,7 @@ if __name__ == "__main__":
     visitor4 = Visitor("Dana", 28, balance=50, height=160)
     ticket4 = Ticket(ride, price=20)
     park.add_ride(ride)
+    print(ticket4)
 
     print(visitor1.buy_ticket(ticket))  # True
     print(visitor2.buy_ticket(ticket))  # False #Not enough money
