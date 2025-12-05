@@ -100,7 +100,7 @@ class Ride:
         The attraction is presented in the format:
         ride_name (ride_type) - Capacity: {capacity}, Duration: {duration} seconds
         """
-        return f"{self.get_ride_name()} ({self.__ride_type.value}) - Capacity: {self.__capacity}, Duration {self.get_ride_duration()} seconds"
+        return f"{self.get_ride_name()} ({self.__ride_type.value}) - Capacity: {self.__capacity}, Duration: {self.get_ride_duration()} seconds"
 
 
 class Visitor:
