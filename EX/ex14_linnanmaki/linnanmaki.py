@@ -49,7 +49,7 @@ class Ride:
         :param ticket: The ticket used for the ride.
         :return: True if added successfully, False otherwise.
         """
-        if ticket.get_ride() == self:
+        if ticket.get_ride() == self and visitor not in self.__current_riders.keys():
             self.__current_riders.update({visitor: ticket})
 
             if self.__capacity <= len(self.__current_riders):
@@ -100,7 +100,7 @@ class Ride:
         The attraction is presented in the format:
         ride_name (ride_type) - Capacity: {capacity}, Duration: {duration} seconds
         """
-        return f"ride_name {self.get_ride_name()} - Capacity: {self.__capacity}, Duration {self.get_ride_duration()} seconds"
+        return f"{self.get_ride_name()} ({self.__ride_type.value}) - Capacity: {self.__capacity}, Duration {self.get_ride_duration()} seconds"
 
 
 class Visitor:
