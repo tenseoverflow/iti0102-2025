@@ -14,26 +14,26 @@ class Book:
         :param author: Author of the book
         :param stock: Number of copies available
         """
-        self._title = title
-        self._author = author
-        self._stock = stock
+        self.__title = title
+        self.__author = author
+        self.__stock = stock
 
     def take_book(self) -> None:
         """Decrease the stock by one when a book is borrowed."""
-        if self._stock > 0:
-            self._stock -= 1
+        if self.__stock > 0:
+            self.__stock -= 1
 
     def return_book(self) -> None:
         """Increase the stock by one when a book is returned."""
-        self._stock += 1
+        self.__stock += 1
 
     def get_title(self) -> str:
         """:return: Title of the book."""
-        return self._title
+        return self.__title
 
     def get_stock(self) -> int:
         """:return: Current number of available copies."""
-        return self._stock
+        return self.__stock
 
     def __str__(self) -> str:
         """
@@ -41,7 +41,7 @@ class Book:
 
         :return: Title by Author (x available).
         """
-        return f"{self._title} by {self._author} ({self._stock} available)"
+        return f"{self.__title} by {self.__author} ({self.__stock} available)"
 
 
 class Reader:
@@ -53,9 +53,9 @@ class Reader:
 
         :param name: Name of the user
         """
-        self._name = name
-        self._late_fees = 0
-        self._borrowed_books = []
+        self.__name = name
+        self.__late_fees = 0
+        self.__borrowed_books = []
         library.add_reader(self)
 
     def borrow_book(self, book: Book) -> bool:
@@ -66,7 +66,7 @@ class Reader:
         :return: True if successful, False otherwise
         """
         if book.get_stock() > 0:
-            self._borrowed_books.append(book)
+            self.__borrowed_books.append(book)
             book.take_book()
             return True
 
@@ -79,23 +79,23 @@ class Reader:
         :param book: Book being returned
         :param days_late: Number of days the book is late
         """
-        if book in self._borrowed_books:
-            self._late_fees += Library.calculate_late_fee(self, days_late)
+        if book in self.__borrowed_books:
+            self.__late_fees += Library.calculate_late_fee(self, days_late)
 
-            self._borrowed_books.pop(self._borrowed_books.index(book))
+            self.__borrowed_books.pop(self.__borrowed_books.index(book))
             book.return_book()
 
     def get_name(self) -> str:
         """:return: User's name."""
-        return self._name
+        return self.__name
 
     def get_late_fees(self) -> float:
         """:return: Total late fees accumulated."""
-        return self._late_fees
+        return self.__late_fees
 
     def get_borrowed_books(self) -> List[Book]:
         """:return: List of books currently borrowed."""
-        return self._borrowed_books
+        return self.__borrowed_books
 
     def __lt__(self, other: object) -> bool:
         """
@@ -104,7 +104,7 @@ class Reader:
         :param other: Another LibraryUser
         :return: True if this user has fewer late fees
         """
-        return True if self._late_fees < other.get_late_fees() else False
+        return True if self.__late_fees < other.get_late_fees() else False  # type: ignore
 
     def __gt__(self, other: object) -> bool:
         """
@@ -113,7 +113,7 @@ class Reader:
         :param other: Another LibraryUser
         :return: True if this user has more late fees
         """
-        return True if self._late_fees > other.get_late_fees() else False
+        return True if self.__late_fees > other.get_late_fees() else False  # type: ignore
 
     def __eq__(self, other: object) -> bool:
         """
@@ -131,11 +131,11 @@ class Reader:
 
         :return: Name with X book(s) and €Y.YY late fees.
         """
-        return f"{self._name} with {len(self._borrowed_books)} book(s) and €{self._late_fees} late fees."
+        return f"{self.__name} with {len(self.__borrowed_books)} book(s) and €{self.__late_fees} late fees."
 
     def __len__(self) -> int:
         """Return len."""
-        return len(self._name)
+        return len(self.__name)
 
 
 class Library:
@@ -143,7 +143,7 @@ class Library:
 
     def __init__(self):
         """Initialize a new Library instance with a name and empty reader list."""
-        self._readers: list[Reader] = []
+        self.__readers: list[Reader] = []
 
     def add_reader(self, reader: Reader):
         """
@@ -151,8 +151,8 @@ class Library:
 
         :param reader: Reader to add
         """
-        if reader not in self._readers:
-            self._readers.append(reader)
+        if reader not in self.__readers:
+            self.__readers.append(reader)
 
     def get_most_owed(self) -> List[Reader]:
         """
@@ -160,7 +160,7 @@ class Library:
 
         :return: List of readers, highest late fees first
         """
-        return sorted(self._readers, reverse=True)
+        return sorted(self.__readers, reverse=True)
 
     @staticmethod
     def calculate_late_fee(reader: Reader, days_late: int) -> float:
