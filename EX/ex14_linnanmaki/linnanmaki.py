@@ -357,9 +357,7 @@ class LinnanMaki:
         Returns:
             str: A textual description of the park including the number of rides and the number of visitors.
         """
-        return (
-            f"Park with {len(self.__rides)} rides and {self.get_visitors()} visitors."
-        )
+        return f"Park with {len(self.__rides)} rides and {len(self.get_visitors())} visitors."
 
 
 if __name__ == "__main__":
