@@ -1,3 +1,5 @@
+"""Vehicle rental project."""
+
 from enum import Enum
 
 
@@ -188,8 +190,16 @@ class VehicleRental:
         return self.__clients
 
     def add_vehicle(self, vehicle: Car | Motorcycle) -> bool:
-        """TODO Add vehicle."""
-        pass
+        """Add vehicle."""
+        if vehicle not in self.__cars and vehicle not in self.__motorcycles:
+            if isinstance(vehicle, Car):
+                self.__cars.append(vehicle)
+                return True
+            elif isinstance(vehicle, Motorcycle):
+                self.__motorcycles.append(vehicle)
+                return True
+
+        return False
 
     def is_vehicle_available(self, vehicle: Car | Motorcycle, date: str) -> bool:
         """Is vehicle available."""
@@ -198,11 +208,32 @@ class VehicleRental:
     def rent_vehicle(
         self, vehicle: Car | Motorcycle, date: str, client: Client
     ) -> bool:
-        """TODO Rent vehicle."""
-        pass
+        """Rent vehicle."""
+        if not vehicle or not date or not client or not date_checker(date):
+            return False
+
+        if client.get_budget() < vehicle.get_price():
+            return False
+
+        if vehicle not in self.__cars or vehicle not in self.__motorcycles:
+            return False
+
+        if not self.is_vehicle_available(vehicle, date):
+            return False
+
+        client.book_vehicle(vehicle, date)
+
+        self.__bookings.update({vehicle: [date]})
+
+        if client not in self.__clients:
+            self.__clients.append(client)
+
+        self.__earned_money += vehicle.get_price()
+
+        return True
 
     def get_most_rented_vehicle(self) -> list[Motorcycle | Car]:
-        """Get most rented vehicle."""
+        """TODO Get most rented vehicle."""
         pass
 
     def find_vehicle_by_make(self, make: str) -> list[Car | Motorcycle]:
