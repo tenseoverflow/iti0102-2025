@@ -39,9 +39,9 @@ def date_checker(date: str) -> bool:
 
     return all(
         [
-            1 <= int(pattern.group()) <= 31,
-            1 <= int(pattern.group(1)) <= 12,
-            1900 <= int(pattern.group(2)) <= 9999,
+            1 <= int(pattern.group(1)) <= 31,
+            1 <= int(pattern.group(2)) <= 12,
+            1900 <= int(pattern.group(3)) <= 9999,
         ]
     )
 
@@ -138,12 +138,12 @@ class Client:
     def book_vehicle(
         self, vehicle: Car | Motorcycle, date: str, vehicle_rental
     ) -> bool:
-        """TODO Book vehicle."""
-        pass
+        """Book vehicle."""
+        return vehicle_rental.rent_vehicle(vehicle, date, self)
 
     def total_spent(self) -> int:
-        """TODO Total spent."""
-        pass
+        """Total spent."""
+        return sum(vehicle.get_price() for vehicle in self.__bookings)
 
     def get_name(self) -> str:
         """Get name."""
@@ -156,6 +156,14 @@ class Client:
     def get_bookings(self) -> list[Car | Motorcycle]:
         """Get bookings."""
         return self.__bookings
+
+    def buy_car(self, car_price: int) -> None:
+        """Buy car."""
+        self.__budget -= car_price
+
+    def add_booking(self, vehicle: Car | Motorcycle) -> None:
+        """Add booking."""
+        self.__bookings.append(vehicle)
 
 
 class VehicleRental:
@@ -221,32 +229,43 @@ class VehicleRental:
         if not self.is_vehicle_available(vehicle, date):
             return False
 
-        client.book_vehicle(vehicle, date)
-
-        self.__bookings.update({vehicle: [date]})
-
         if client not in self.__clients:
             self.__clients.append(client)
+
+        client.buy_car(vehicle.get_price())
+        client.add_booking(vehicle)
+
+        self.__bookings.update({vehicle: [date]})
 
         self.__earned_money += vehicle.get_price()
 
         return True
 
     def get_most_rented_vehicle(self) -> list[Motorcycle | Car]:
-        """TODO Get most rented vehicle."""
-        pass
+        """Get most rented vehicle."""
+        max_rentals = {}
+
+        pass  # TODO
+
+        return list(max_rentals.keys())
 
     def find_vehicle_by_make(self, make: str) -> list[Car | Motorcycle]:
         """Find vehicle by make."""
-        pass
+        return list(
+            filter(lambda v: v.get_make() == make, self.__cars + self.__motorcycles)
+        )
 
     def find_car_by_type(self, type_of_car: Type) -> list[Car]:
         """Find car by type."""
-        pass
+        return list(filter(lambda c: c.get_type() == type_of_car, self.__cars))
 
     def get_best_client(self) -> Client | None:
         """Get best client."""
-        pass
+        return max(
+            self.__clients,
+            key=lambda c: (len(c.get_bookings()), c.total_spent()),
+            default=None,
+        )
 
     def get_sorted_vehicles_list(self) -> list[Car | Motorcycle]:
         """Get sorted vehicles list."""
