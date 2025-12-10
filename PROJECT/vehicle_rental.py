@@ -2,6 +2,8 @@ from enum import Enum
 
 
 class Type(Enum):
+    """Type."""
+
     SPORTSCAR = "SPORTSCAR"
     CONVERTIBLE = "CONVERTIBLE"
     VAN = "VAN"
@@ -46,6 +48,7 @@ class Car:
     """Car class."""
 
     def __init__(self, make: str, model: str, year: int, type_of_car: Type) -> None:
+        """Init."""
         self.__make = make
         self.__model = model
         self.__year = year
@@ -53,133 +56,175 @@ class Car:
 
     def __repr__(self) -> str:
         """Repr."""
-        pass
+        return (
+            f"Car({self.__make}, {self.__model}, {self.__year}, {self.__type_of_car})"
+        )
 
     def __hash__(self) -> int:
         """Hash."""
-        pass
+        return hash((self.__make, self.__model, self.__year, self.__type_of_car))
 
     def get_make(self) -> str:
         """Get make."""
-        pass
+        return self.__make
 
     def get_model(self) -> str:
         """Get model."""
-        pass
+        return self.__model
 
     def get_type(self) -> Type:
-        pass
+        """Get type."""
+        return self.__type_of_car
 
     def get_year(self) -> int:
-        pass
+        """Get year."""
+        return self.__year
 
     def get_price(self) -> int:
-        pass
+        """Get price."""
+        return get_price(self)
 
 
 class Motorcycle:
     """Motorcycle."""
 
     def __init__(self, make: str, model: str, year: int) -> None:
-        pass
+        """Init."""
+        self.__make = make
+        self.__model = model
+        self.__year = year
+        self.__price = get_price(self)
 
     def __repr__(self) -> str:
-        pass
+        """Repr."""
+        return f"Motorcycle({self.__make}, {self.__model}, {self.__year})"
 
     def __hash__(self) -> int:
-        pass
+        """Hash."""
+        return hash((self.__make, self.__model, self.__year))
 
     def get_make(self) -> str:
-        pass
+        """Get make."""
+        return self.__make
 
     def get_model(self) -> str:
-        pass
+        """Get model."""
+        return self.__model
 
     def get_year(self) -> int:
-        pass
+        """Get year."""
+        return self.__year
 
     def get_price(self) -> int:
-        pass
+        """Get price."""
+        return self.__price
 
 
 class Client:
     """Client."""
 
     def __init__(self, name: str, budget: int) -> None:
+        """Init."""
         self.__name = name
         self.__budget = budget
+        self.__bookings: list[Car | Motorcycle] = []
 
     def __repr__(self) -> str:
+        """Repr."""
         return f"Client({self.__name}, {self.__budget})"
 
     def book_vehicle(
         self, vehicle: Car | Motorcycle, date: str, vehicle_rental
     ) -> bool:
+        """TODO Book vehicle."""
         pass
 
     def total_spent(self) -> int:
+        """TODO Total spent."""
         pass
 
     def get_name(self) -> str:
+        """Get name."""
         return self.__name
 
     def get_budget(self) -> int:
+        """Get budget."""
         return self.__budget
 
     def get_bookings(self) -> list[Car | Motorcycle]:
-        pass
+        """Get bookings."""
+        return self.__bookings
 
 
 class VehicleRental:
     """Vehiclerental."""
 
     def __init__(self) -> None:
-        pass
+        """Init."""
+        self.__earned_money = 0
+        self.__motorcycles: list[Motorcycle] = []
+        self.__cars: list[Car] = []
+        self.__bookings: dict[Car | Motorcycle, list[str]] = {}
+        self.__clients: list[Client] = []
 
     def get_money(self) -> int:
-        pass
+        """Get money."""
+        return self.__earned_money
 
     def get_motorcycles(self) -> list[Motorcycle]:
-        pass
+        """Get motorcycles."""
+        return self.__motorcycles
 
     def get_cars(self) -> list[Car]:
-        pass
+        """Get cars."""
+        return self.__cars
 
     def get_vehicle_bookings_dict(self) -> dict[Car | Motorcycle, list[str]]:
-        pass
+        """Get vehicle bookings dict."""
+        return self.__bookings
 
     def get_clients(self) -> list[Client]:
-        pass
+        """Get clients."""
+        return self.__clients
 
     def add_vehicle(self, vehicle: Car | Motorcycle) -> bool:
+        """TODO Add vehicle."""
         pass
 
     def is_vehicle_available(self, vehicle: Car | Motorcycle, date: str) -> bool:
-        pass
+        """Is vehicle available."""
+        return vehicle in self.__bookings and date not in self.__bookings[vehicle]
 
     def rent_vehicle(
         self, vehicle: Car | Motorcycle, date: str, client: Client
     ) -> bool:
+        """TODO Rent vehicle."""
         pass
 
     def get_most_rented_vehicle(self) -> list[Motorcycle | Car]:
+        """Get most rented vehicle."""
         pass
 
     def find_vehicle_by_make(self, make: str) -> list[Car | Motorcycle]:
+        """Find vehicle by make."""
         pass
 
     def find_car_by_type(self, type_of_car: Type) -> list[Car]:
+        """Find car by type."""
         pass
 
     def get_best_client(self) -> Client | None:
+        """Get best client."""
         pass
 
     def get_sorted_vehicles_list(self) -> list[Car | Motorcycle]:
+        """Get sorted vehicles list."""
         pass
 
     def get_vehicles_by_year_range(
         self, start_year: int, end_year: int
     ) -> list[Car | Motorcycle] | ValueError:
+        """Get vehicles by year range."""
         pass
 
 
