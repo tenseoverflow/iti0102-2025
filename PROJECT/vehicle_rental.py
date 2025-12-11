@@ -51,7 +51,7 @@ class Car:
 
     def __init__(self, make: str, model: str, year: int, type_of_car: Type) -> None:
         """Init."""
-        if type_of_car not in Type:
+        if type_of_car not in Type.__members__:
             raise ValueError("Invalid type of car provided.")
 
         self.__make = make
@@ -128,7 +128,7 @@ class Motorcycle:
 class Client:
     """Client."""
 
-    def __init__(self, name: str, budget: int) -> None:
+    def __init__(self, name: str, budget: int = 0) -> None:
         """Init."""
         self.__name = name
         self.__budget = budget
@@ -162,7 +162,8 @@ class Client:
 
     def buy_car(self, car_price: int) -> None:
         """Buy car."""
-        self.__budget -= car_price
+        if self.__budget >= car_price:
+            self.__budget -= car_price
 
     def add_booking(self, vehicle: Car | Motorcycle) -> None:
         """Add booking."""
