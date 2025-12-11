@@ -51,6 +51,9 @@ class Car:
 
     def __init__(self, make: str, model: str, year: int, type_of_car: Type) -> None:
         """Init."""
+        if type_of_car not in Type:
+            raise ValueError("Invalid type of car provided.")
+
         self.__make = make
         self.__model = model
         self.__year = year
@@ -221,7 +224,10 @@ class VehicleRental:
         self, vehicle: Car | Motorcycle, date: str, client: Client
     ) -> bool:
         """Rent vehicle."""
-        if not vehicle or not date or not client or not date_checker(date):
+        if not client:
+            return False
+
+        if not vehicle or not date or not date_checker(date):
             return False
 
         if client.get_budget() < vehicle.get_price():
