@@ -203,7 +203,11 @@ class VehicleRental:
 
     def add_vehicle(self, vehicle: Car | Motorcycle) -> bool:
         """Add vehicle."""
-        if vehicle and vehicle not in (self.__cars + self.__motorcycles):
+        if (
+            vehicle
+            and isinstance(vehicle, (Car, Motorcycle))
+            and vehicle not in (self.__cars + self.__motorcycles)
+        ):
             if isinstance(vehicle, Car):
                 self.__cars.append(vehicle)
                 return True
@@ -218,12 +222,20 @@ class VehicleRental:
         if not date_checker(date):
             return False
 
-        return (
-            vehicle in self.__bookings.keys() and date not in self.__bookings[vehicle]
-        ) or (
-            vehicle not in self.__bookings
-            and vehicle in (self.__cars + self.__motorcycles)
-        )
+        if vehicle not in (self.__cars + self.__motorcycles):
+            return False
+
+        if vehicle in self.__bookings and date in self.__bookings[vehicle]:
+            return False
+
+        return True
+
+        # return (
+        #     vehicle in self.__bookings.keys() and date not in self.__bookings[vehicle]
+        # ) or (
+        #     vehicle not in self.__bookings
+        #     and vehicle in (self.__cars + self.__motorcycles)
+        # )
 
     def rent_vehicle(
         self, vehicle: Car | Motorcycle, date: str, client: Client
