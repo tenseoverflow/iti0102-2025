@@ -203,11 +203,7 @@ class VehicleRental:
 
     def add_vehicle(self, vehicle: Car | Motorcycle) -> bool:
         """Add vehicle."""
-        if (
-            vehicle is not None
-            and isinstance(vehicle, (Car, Motorcycle))
-            and vehicle not in (self.__cars + self.__motorcycles)
-        ):
+        if vehicle not in (self.__cars + self.__motorcycles):
             if isinstance(vehicle, Car):
                 self.__cars.append(vehicle)
                 return True
@@ -219,12 +215,6 @@ class VehicleRental:
 
     def is_vehicle_available(self, vehicle: Car | Motorcycle, date: str) -> bool:
         """Is vehicle available."""
-        if not isinstance(vehicle, (Car, Motorcycle)) or vehicle is None:
-            return False
-
-        if not date_checker(date):
-            return False
-
         if vehicle not in (self.__cars + self.__motorcycles):
             return False
 
