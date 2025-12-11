@@ -203,13 +203,12 @@ class VehicleRental:
 
     def add_vehicle(self, vehicle: Car | Motorcycle) -> bool:
         """Add vehicle."""
-        if not any(v is vehicle for v in self.__cars + self.__motorcycles):
-            if isinstance(vehicle, Car):
-                self.__cars.append(vehicle)
-                return True
-            elif isinstance(vehicle, Motorcycle):
-                self.__motorcycles.append(vehicle)
-                return True
+        if isinstance(vehicle, Car) and vehicle not in self.__cars:
+            self.__cars.append(vehicle)
+            return True
+        elif isinstance(vehicle, Motorcycle) and vehicle not in self.__motorcycles:
+            self.__motorcycles.append(vehicle)
+            return True
 
         return False
 
