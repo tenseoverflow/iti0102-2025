@@ -203,11 +203,7 @@ class VehicleRental:
 
     def add_vehicle(self, vehicle: Car | Motorcycle) -> bool:
         """Add vehicle."""
-        if (
-            vehicle not in self.__cars
-            and vehicle not in self.__motorcycles
-            and isinstance(vehicle, (Car, Motorcycle))
-        ):
+        if vehicle and vehicle not in (self.__cars + self.__motorcycles):
             if isinstance(vehicle, Car):
                 self.__cars.append(vehicle)
                 return True
@@ -223,8 +219,11 @@ class VehicleRental:
             return False
 
         return (
-            vehicle in self.__bookings and date not in self.__bookings[vehicle]
-        ) or vehicle not in self.__bookings
+            vehicle in self.__bookings.keys() and date not in self.__bookings[vehicle]
+        ) or (
+            vehicle not in self.__bookings
+            and vehicle in (self.__cars + self.__motorcycles)
+        )
 
     def rent_vehicle(
         self, vehicle: Car | Motorcycle, date: str, client: Client
@@ -267,10 +266,11 @@ class VehicleRental:
     def get_most_rented_vehicle(self) -> list[Motorcycle | Car]:
         """Get most rented vehicle."""
         if self.__bookings:
-            maxy = max(self.__bookings, key=lambda x: len(self.__bookings[x]))
-            max_rental: list[Motorcycle | Car] = [maxy]
+            max_rental: list[Motorcycle | Car] = [
+                max(self.__bookings, key=lambda x: len(self.__bookings[x]))
+            ]
             for i, y in self.__bookings.items():
-                if len(y) == self.__bookings[max_rental[0]] and i != max_rental[0]:
+                if i != max_rental[0] and len(y) == len(self.__bookings[max_rental[0]]):
                     max_rental.append(i)
 
             return max_rental
