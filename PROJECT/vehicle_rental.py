@@ -225,10 +225,14 @@ class VehicleRental:
         self, vehicle: Car | Motorcycle, date: str, client: Client
     ) -> bool:
         """Rent vehicle."""
-        if not client:
+        if not isinstance(client, Client):
             return False
 
-        if not vehicle or not date or not date_checker(date):
+        if (
+            not isinstance(vehicle, (Car, Motorcycle))
+            or not date
+            or not date_checker(date)
+        ):
             return False
 
         if client.get_budget() < vehicle.get_price():
