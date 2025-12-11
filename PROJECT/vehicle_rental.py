@@ -211,7 +211,11 @@ class VehicleRental:
 
     def is_vehicle_available(self, vehicle: Car | Motorcycle, date: str) -> bool:
         """Is vehicle available."""
-        return vehicle in self.__bookings and date not in self.__bookings[vehicle]
+        return (
+            (vehicle in self.__bookings and date not in self.__bookings[vehicle])
+            or vehicle not in self.__bookings
+            and date_checker(date)
+        )
 
     def rent_vehicle(
         self, vehicle: Car | Motorcycle, date: str, client: Client
@@ -223,7 +227,7 @@ class VehicleRental:
         if client.get_budget() < vehicle.get_price():
             return False
 
-        if vehicle not in self.__cars or vehicle not in self.__motorcycles:
+        if vehicle not in self.__cars and vehicle not in self.__motorcycles:
             return False
 
         if not self.is_vehicle_available(vehicle, date):
@@ -235,7 +239,10 @@ class VehicleRental:
         client.buy_car(vehicle.get_price())
         client.add_booking(vehicle)
 
-        self.__bookings.update({vehicle: [date]})
+        if vehicle not in self.__bookings:
+            self.__bookings[vehicle] = [date]
+        else:
+            self.__bookings[vehicle].append(date)
 
         self.__earned_money += vehicle.get_price()
 
@@ -243,11 +250,16 @@ class VehicleRental:
 
     def get_most_rented_vehicle(self) -> list[Motorcycle | Car]:
         """Get most rented vehicle."""
-        max_rentals = {}
+        if self.__bookings:
+            maxy = max(self.__bookings, key=lambda x: len(self.__bookings[x]))
+            max_rental: list[Motorcycle | Car] = [maxy]
+            for i, y in self.__bookings.items():
+                if len(y) == self.__bookings[max_rental[0]]:
+                    max_rental.append(i)
 
-        pass  # TODO
+            return max_rental
 
-        return list(max_rentals.keys())
+        return []
 
     def find_vehicle_by_make(self, make: str) -> list[Car | Motorcycle]:
         """Find vehicle by make."""
@@ -269,13 +281,27 @@ class VehicleRental:
 
     def get_sorted_vehicles_list(self) -> list[Car | Motorcycle]:
         """Get sorted vehicles list."""
-        pass
+        return sorted(
+            self.__cars + self.__motorcycles,
+            key=lambda x: (len(self.__bookings.get(x, [])), x.get_price()),
+            reverse=True,
+        )
 
     def get_vehicles_by_year_range(
         self, start_year: int, end_year: int
     ) -> list[Car | Motorcycle] | ValueError:
         """Get vehicles by year range."""
-        pass
+        if not isinstance(start_year, int) or not isinstance(end_year, int):
+            raise ValueError("Start year and end year must be integers.")
+        elif start_year > end_year:
+            raise ValueError("Start year cannot be greater than end year.")
+
+        return list(
+            filter(
+                lambda x: start_year <= x.get_year() <= end_year,
+                self.__cars + self.__motorcycles,
+            )
+        )
 
 
 if __name__ == "__main__":
