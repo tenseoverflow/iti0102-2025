@@ -131,12 +131,12 @@ class Client:
     def __init__(self, name: str, budget: int = 0) -> None:
         """Init."""
         self.__name = name
-        self.__budget = budget
+        self.budget = budget
         self.__bookings: list[Car | Motorcycle] = []
 
     def __repr__(self) -> str:
         """Repr."""
-        return f"Client({self.__name}, {self.__budget})"
+        return f"Client({self.__name}, {self.budget})"
 
     def book_vehicle(
         self, vehicle: Car | Motorcycle, date: str, vehicle_rental
@@ -154,7 +154,7 @@ class Client:
 
     def get_budget(self) -> int:
         """Get budget."""
-        return self.__budget
+        return self.budget
 
     def get_bookings(self) -> list[Car | Motorcycle]:
         """Get bookings."""
@@ -162,17 +162,12 @@ class Client:
 
     def buy_car(self, car_price: int) -> None:
         """Buy car."""
-        if car_price <= self.__budget:
-            self.__budget -= car_price
+        if car_price <= self.budget:
+            self.budget -= car_price
 
     def add_booking(self, vehicle: Car | Motorcycle) -> None:
         """Add booking."""
         self.__bookings.append(vehicle)
-
-    @property
-    def budget(self):
-        """Budget."""
-        return self.__budget
 
 
 class VehicleRental:
