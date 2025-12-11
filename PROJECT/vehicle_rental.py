@@ -169,6 +169,11 @@ class Client:
         """Add booking."""
         self.__bookings.append(vehicle)
 
+    @property
+    def budget(self):
+        """Budget."""
+        return self.__budget
+
 
 class VehicleRental:
     """Vehiclerental."""
@@ -203,7 +208,11 @@ class VehicleRental:
 
     def add_vehicle(self, vehicle: Car | Motorcycle) -> bool:
         """Add vehicle."""
-        if vehicle not in self.__cars and vehicle not in self.__motorcycles:
+        if (
+            vehicle not in self.__cars
+            and vehicle not in self.__motorcycles
+            and isinstance(vehicle, (Car, Motorcycle))
+        ):
             if isinstance(vehicle, Car):
                 self.__cars.append(vehicle)
                 return True
@@ -215,11 +224,12 @@ class VehicleRental:
 
     def is_vehicle_available(self, vehicle: Car | Motorcycle, date: str) -> bool:
         """Is vehicle available."""
+        if not date_checker(date):
+            return False
+
         return (
-            (vehicle in self.__bookings and date not in self.__bookings[vehicle])
-            or vehicle not in self.__bookings
-            and date_checker(date)
-        )
+            vehicle in self.__bookings and date not in self.__bookings[vehicle]
+        ) or vehicle not in self.__bookings
 
     def rent_vehicle(
         self, vehicle: Car | Motorcycle, date: str, client: Client
@@ -265,7 +275,7 @@ class VehicleRental:
             maxy = max(self.__bookings, key=lambda x: len(self.__bookings[x]))
             max_rental: list[Motorcycle | Car] = [maxy]
             for i, y in self.__bookings.items():
-                if len(y) == self.__bookings[max_rental[0]]:
+                if len(y) == self.__bookings[max_rental[0]] and i != max_rental[0]:
                     max_rental.append(i)
 
             return max_rental
@@ -275,7 +285,10 @@ class VehicleRental:
     def find_vehicle_by_make(self, make: str) -> list[Car | Motorcycle]:
         """Find vehicle by make."""
         return list(
-            filter(lambda v: v.get_make() == make, self.__cars + self.__motorcycles)
+            filter(
+                lambda v: v.get_make().lower() == make.lower(),
+                self.__cars + self.__motorcycles,
+            )
         )
 
     def find_car_by_type(self, type_of_car: Type) -> list[Car]:
