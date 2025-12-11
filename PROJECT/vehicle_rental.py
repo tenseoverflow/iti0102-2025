@@ -69,6 +69,9 @@ class Car:
         """Hash."""
         return hash((self.__make, self.__model, self.__year, self.__type_of_car))
 
+    def __eq__(self, value: object) -> bool:
+        return hash(self) == hash(value)
+
     def get_make(self) -> str:
         """Get make."""
         return self.__make
@@ -107,6 +110,9 @@ class Motorcycle:
     def __hash__(self) -> int:
         """Hash."""
         return hash((self.__make, self.__model, self.__year))
+
+    def __eq__(self, value: object) -> bool:
+        return hash(self) == hash(value)
 
     def get_make(self) -> str:
         """Get make."""
@@ -426,6 +432,13 @@ if __name__ == "__main__":
     print(str(rental.add_vehicle(car1)) + "  # " + "True")  # True
     print(str(rental.add_vehicle(motorcycle1)) + "  # " + "True")  # True
     print(str(rental.add_vehicle(motorcycle1)) + "  # " + "False")  # False
+
+    lets = Motorcycle("Kawasakiro", "Ninja", 2019)
+    ben = Motorcycle("Kawasakiro", "Ninja", 2019)
+
+    print(str(rental.add_vehicle(ben)) + "  # " + "False")  # False
+    print(str(rental.add_vehicle(lets)) + "  # " + "False")  # False
+
     print("")
 
     print("Client")
