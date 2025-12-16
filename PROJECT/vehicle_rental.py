@@ -70,6 +70,7 @@ class Car:
         return hash((self.__make, self.__model, self.__year, self.__type_of_car))
 
     def __eq__(self, value: object) -> bool:
+        """Eq."""
         return hash(self) == hash(value)
 
     def get_make(self) -> str:
@@ -112,6 +113,7 @@ class Motorcycle:
         return hash((self.__make, self.__model, self.__year))
 
     def __eq__(self, value: object) -> bool:
+        """Eq."""
         return hash(self) == hash(value)
 
     def get_make(self) -> str:
