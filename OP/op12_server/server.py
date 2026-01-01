@@ -12,8 +12,7 @@ class EndDevicePlus(EndDevice):
 
     def __init__(self):
         """Initialize End Device Plus."""
-        # Write your code here
-        pass
+        super().__init__()
 
     def get_message(self, id: int) -> str:
         """

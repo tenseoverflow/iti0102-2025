@@ -1,7 +1,5 @@
 """A small exercise in zookeeping."""
 
-from functools import reduce
-
 
 def parse_animal(animal_str: str) -> list:
     """
@@ -43,7 +41,7 @@ def list_species_and_scientific_names(animal_data: list) -> list:
     :param animal_data: List of structured animal data.
     :return: List of tuples, where each tuple is structured as (common_name, scientific_name).
     """
-    return animal_data[:1]
+    return list(map(lambda x: x[:2], animal_data))
 
 
 def animals_starting_with(animal_data: list, letter: str) -> list:
@@ -58,8 +56,9 @@ def animals_starting_with(animal_data: list, letter: str) -> list:
     :param letter: The starting letter to filter animals by.
     :return: An alphabetically sorted list of common names of animals that start with the given letter.
     """
-    # return [i for i in animal_data if i[0].startswith(letter)]
-    return [reduce(lambda x: x[0].startswith(letter), animal_data)]
+    return sorted(
+        map(lambda x: x[0], filter(lambda x: x[0].startswith(letter), animal_data))
+    )
 
 
 def find_how_many_pumpkins_are_needed_to_feed_animals(animal_data: list) -> int:
@@ -86,6 +85,8 @@ def find_how_many_pumpkins_are_needed_to_feed_animals(animal_data: list) -> int:
 
     # return ceil(total_pumpkins)
 
+    return
+
 
 def total_noise_level(animal_data: list) -> float:
     """
@@ -104,6 +105,8 @@ def total_noise_level(animal_data: list) -> float:
     #     total_noise += avg_weight * 0.01
 
     # return total_noise
+
+    return sum()
 
 
 def zoo_parade_length(animal_data: list) -> float:
@@ -190,7 +193,7 @@ def sort_alphabetically_by_scientific_name(animal_data: list) -> list:
     :param animal_data: List of structured animal data.
     :return: List of tuples with (common name, scientific name) sorted by scientific name.
     """
-    pass
+    return list(map(lambda y: (y[0], y[1]), sorted(animal_data, key=lambda x: x[1])))
 
 
 def find_animals_whose_height_is_less_than(
@@ -205,7 +208,12 @@ def find_animals_whose_height_is_less_than(
     :param height_limit: Maximum height (in meters) as a float.
     :return: List of common names of animals that are shorter than the specified height limit, sorted from shortest to tallest.
     """
-    pass
+    return list(
+        map(
+            lambda x: x[0],
+            sorted(filter(lambda x: x[4][1] < height_limit, animal_data)),
+        )
+    )
 
 
 def filter_animals_based_on_diet(animal_data: list, diet: str) -> list:
@@ -218,7 +226,7 @@ def filter_animals_based_on_diet(animal_data: list, diet: str) -> list:
     :param diet: A string indicating the diet (e.g., "herbivorous", "carnivorous").
     :return: Alphabetically sorted list of common names of animals that match the specified diet.
     """
-    pass
+    return sorted(map(lambda x: x[0], filter(lambda x: x[5] == diet, animal_data)))
 
 
 def find_animal_with_longest_lifespan(animal_data: list) -> str:
