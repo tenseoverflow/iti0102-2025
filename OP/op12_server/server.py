@@ -27,8 +27,15 @@ class EndDevicePlus(EndDevice):
         If some packets have been lost (such as there being packets 1 and 3, but not packet 2),
         then add an underscore (_) in place of each missing packet.
         """
-        # Write your code here
-        pass
+        packets = self.get_all_packets_by_id(id)
+
+        message = []
+        for i in packets:
+            if i.sequence_number > len(message) + 1:
+                message.append((i.sequence_number - len(message) - 1) * "_")
+            message.append(i.content)
+
+        return "".join(message)
 
 
 class RouterPlus(Router):
@@ -40,8 +47,7 @@ class RouterPlus(Router):
 
     def __init__(self, ip_address: str):
         """Initialize Router Plus."""
-        # Write your code here
-        pass
+        super().__init__(ip_address)
 
     def receive_packet(self, packet: Packet) -> None:
         """
@@ -52,8 +58,12 @@ class RouterPlus(Router):
 
         Remember to check that the subnet of the packet matches the subnet of the router before sending it out.
         """
-        # Write your code here
-        pass
+        if packet.destination_ip.endswith(".255"):
+            for i in self.hosts.values():
+                if i.ip_address.startswith(packet.destination_ip[:-3]):
+                    i.add_packet(packet)
+        else:
+            super().receive_packet(packet)
 
     def restart_router(self) -> None:
         """
@@ -65,8 +75,9 @@ class RouterPlus(Router):
         Make sure the order of devices does not change when RouterPlus restarts.
         New IP-s for the devices can not go out of the allowed IP range [2-254].
         """
-        # Write your code here
-        pass
+        for i in list(self.hosts.values()).copy():
+            self.add_device(i)
+            self.remove_device(i)
 
 
 class Server:
@@ -74,8 +85,33 @@ class Server:
 
     def __init__(self):
         """Initialize server."""
-        # Write your code here
-        pass
+        self.ip_address = ""
+        self.routers = {}
+
+    @staticmethod
+    def __validate_ipv4(ip_address: str):
+        octet_list: list[str] = ip_address.split(".")
+
+        for i in octet_list:
+            if i == "":
+                return False
+
+            if i[0] == "0" and i != "0":
+                return False
+
+        octet_list_int: list[int] = list(map(int, octet_list))
+
+        if len(octet_list_int) != 4:
+            return False
+
+        for i in octet_list_int:
+            if i > 255 or i < 0:
+                return False
+
+        if octet_list_int[-1] >= 255 or octet_list_int[-1] <= 1:
+            return False
+
+        return True
 
     def split_message(self, message: str) -> list[str]:
         """
@@ -91,8 +127,16 @@ class Server:
         Example:
             "Hello World" -> ["Hello", " Worl", "d"]
         """
-        # Write your code here
-        pass
+        fivers = len(message) / 5
+
+        temp = []
+        for i in range(int(fivers)):
+            temp.append(message[:5])
+            message = message[5:]
+
+        temp.append(message)
+
+        return temp
 
     def set_ip_address(self, ip_address: str) -> None:
         """
@@ -102,13 +146,14 @@ class Server:
         A Server's IP cannot end with 0 (network identifier), 1 (router) or 255 (broadcast).
         If given IP is not a valid IP, do not modify the current IP address.
         """
-        # Write your code here
-        pass
+        if not self.__validate_ipv4(ip_address):
+            return
+
+        self.ip_address = ip_address
 
     def get_ip_address(self) -> str:
         """Return the current IP address of the server."""
-        # Write your code here
-        pass
+        return self.ip_address
 
     def add_router(self, router: Router) -> bool:
         """
@@ -118,8 +163,12 @@ class Server:
 
         The method should return True if a router was added to the server, else False.
         """
-        # Write your code here
-        pass
+        if router in self.routers.values():
+            return False
+
+        self.routers[router.subnet] = router
+
+        return True
 
     def remove_router(self, router: Router) -> bool:
         """
@@ -130,13 +179,11 @@ class Server:
 
         The method should return True if a router was removed from the server, else False.
         """
-        # Write your code here
-        pass
+        return False if not self.routers.pop(router.subnet, False) else True
 
     def get_routers(self) -> list[Router]:
         """Get all routers that are connected to the server in the order they were connected."""
-        # Write your code here
-        pass
+        return list(self.routers.values())
 
     def send_packet_to_ip(self, packet: Packet) -> None:
         """
@@ -151,8 +198,15 @@ class Server:
         If you find a router with the same subnet as the target IP, you can use that router's
         receive_packet() method to handle the rest of the delivery.
         """
-        # Write your code here
-        pass
+        if self.__validate_ipv4(packet.destination_ip):
+            return
+
+        if len(packet.content) > 5:
+            return
+
+        for i in self.routers.keys():
+            if (".".join(packet.destination_ip.split(".")[:-1])) == i:
+                self.routers[i].receive_packet(packet)
 
     def send_message_to_ip(self, message: str, ip_address: str, id: int) -> None:
         """
@@ -166,8 +220,16 @@ class Server:
 
         You should use send_packet_to_ip() method here.
         """
-        # Write your code here
-        pass
+        splitted_message = self.split_message(message)
+
+        packets: list[Packet] = []
+        for i in range(len(splitted_message)):
+            packets.append(
+                Packet(splitted_message[i], self.ip_address, ip_address, id, i + 1)
+            )
+
+        for i in packets:
+            self.send_packet_to_ip(i)
 
     def send_message_to_all(self, message: str, id: int) -> None:
         """
@@ -176,8 +238,12 @@ class Server:
         You should use send_message_to_ip() method here.
         Sending to every end device should be handled by the router.
         """
-        # Write your code here
-        pass
+        routers = self.get_routers()
+
+        for i in routers:
+            ip = ".".join(i.get_ip_address().split(".")[:-1]) + ".0"
+
+            self.send_message_to_ip(message, ip, id)
 
 
 if __name__ == "__main__":
