@@ -360,15 +360,15 @@ class Ticket:
     def __lt__(self, other: "Ticket | PremiumTicket"):
         """Lt."""
         if (
-            isinstance(other, PremiumTicket)
-            and not isinstance(self, PremiumTicket)
-            and isinstance(self, Ticket)
+            type(other) is PremiumTicket
+            and type(self) is not PremiumTicket
+            and type(self) is Ticket
         ):
             return False
         elif (
-            isinstance(self, PremiumTicket)
-            and not isinstance(other, PremiumTicket)
-            and isinstance(other, Ticket)
+            type(self) is PremiumTicket
+            and type(other) is not PremiumTicket
+            and type(other) is Ticket
         ):
             return True
         else:

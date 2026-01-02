@@ -42,6 +42,7 @@ def prem_ticket(ride: linnanmaki.Ride):
 
 @pytest.fixture
 def visitor_1():
+    """Test fix."""
     return linnanmaki.Visitor("Bob", 30, 100, 150)
 
 
