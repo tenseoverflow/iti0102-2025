@@ -336,6 +336,7 @@ class OPSpaceship(Spaceship):
         if sum(counted.values()) == 0 or (
             len(self.get_alive_players()) - sum(counted.values())
         ) > max(counted.values()):
+            self.votes.clear()
             self.meeting = False
             return "No one was ejected. (Skipped)"
 
@@ -343,6 +344,7 @@ class OPSpaceship(Spaceship):
         if sum(counted.values()) == len(self.get_alive_players()) or (
             len(maxxed) > 1 and maxxed[0] == maxxed[1]
         ):
+            self.votes.clear()
             self.meeting = False
             return "No one was ejected. (Tie)"
 
@@ -375,7 +377,7 @@ class OPSpaceship(Spaceship):
                     return f"{maxxed[0].get_color()} was not an Impostor. {impostors_alive} Impostor remains."
         else:
             self.meeting = False
-            return f"{maxxed[0]} was ejected."
+            return f"{maxxed[0].get_color()} was ejected."
 
     def is_game_ended(self):
         """Game."""

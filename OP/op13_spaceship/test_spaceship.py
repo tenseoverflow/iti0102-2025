@@ -176,17 +176,24 @@ def test_impostor_kills_sorting(
     add_sheriff: spaceship.Sheriff,
     add_impostor_orange: spaceship.Impostor,
     add_impostor_black: spaceship.Impostor,
-    add_impostor_purple: spaceship.Impostor,
+    add_guardian: spaceship.GuardianAngel,
 ):
     """Test."""
+    crewmate_1 = spaceship.Crewmate("White")
+    crewmate_2 = spaceship.Crewmate("Pink")
+    crewmate_3 = spaceship.Crewmate("Cyan")
+
     the_whole_shabang(
         add_spaceship,
         add_crewmate_red,
         add_altruist,
         add_sheriff,
+        add_guardian,
         add_impostor_orange,
         add_impostor_black,
-        add_impostor_purple,
+        crewmate_1,
+        crewmate_2,
+        crewmate_3,
     )
 
     assert (
@@ -194,13 +201,13 @@ def test_impostor_kills_sorting(
         == "Red was killed."
     )
     assert (
+        add_spaceship.kill_crewmate(add_impostor_orange, add_sheriff)
+        == "Blue was killed."
+    )
+
+    assert (
         add_spaceship.kill_crewmate(add_impostor_orange, add_altruist)
         == "Green was killed."
-    )
-    add_spaceship.add_crewmate(add_sheriff)
-    assert (
-        add_spaceship.kill_crewmate(add_impostor_black, add_sheriff)
-        == "Blue was killed."
     )
 
     assert add_spaceship.get_impostor_with_most_kills() is add_impostor_orange
@@ -274,3 +281,33 @@ def test_before_game(
         add_spaceship.kill_crewmate(add_impostor_black, add_altruist)
         == "Failed to kill Green."
     )
+
+
+def test_hard_game_impostors(
+    add_spaceship_hard,
+    add_crewmate_red,
+    add_guardian,
+    add_impostor_orange,
+    add_altruist,
+    add_sheriff,
+):
+    """Test."""
+    the_whole_shabang(
+        add_spaceship_hard,
+        add_crewmate_red,
+        add_guardian,
+        add_altruist,
+        add_sheriff,
+        add_impostor_orange,
+    )
+
+    assert add_spaceship_hard.is_game_ongoing() is True
+
+    assert (
+        add_spaceship_hard.kill_crewmate(add_impostor_orange, add_crewmate_red)
+        == "Red was killed."
+    )
+
+    assert add_spaceship_hard.report_dead_body(add_guardian, add_crewmate_red) is True
+
+    assert add_spaceship_hard.is_game_ongoing() is False
