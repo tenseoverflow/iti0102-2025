@@ -40,9 +40,13 @@ class Ride:
         self.__height_req = height_requirement
         self.__linnanmaki = linnanmaki
         self.__current_riders: dict[Visitor, Ticket] = {}
-        self.__status: RideStatus = RideStatus.OPERATIONAL
+        self.__status = RideStatus.OPERATIONAL
         self.__status_ticker = 0
         self.__ride_ops: list[Employee] = []
+
+    def add_employee(self, employee):
+        """Add."""
+        self.__ride_ops.append(employee)
 
     def add_rider(self, visitor, ticket):
         """
@@ -168,7 +172,7 @@ class Visitor:
         """
         if (
             isinstance(ticket, PremiumTicket)
-            and filter(lambda x: isinstance(x, PremiumTicket), self.__tickets)
+            and list(filter(lambda x: isinstance(x, PremiumTicket), self.__tickets))
             and self.__balance >= ticket.get_price()
         ):
             self.__tickets.append(ticket)
@@ -296,7 +300,7 @@ class Visitor:
 
     def tickets_sorted(self):
         """Tickets sorted."""
-        return sorted(self.__ticket_history)
+        return sorted(self.__ticket_history, reverse=True)
 
 
 class Ticket:
@@ -353,9 +357,9 @@ class Ticket:
     def __lt__(self, other: "Ticket | PremiumTicket"):
         """Lt."""
         if isinstance(other, PremiumTicket) and isinstance(self, Ticket):
-            return True
-        elif isinstance(self, PremiumTicket) and isinstance(other, Ticket):
             return False
+        elif isinstance(self, PremiumTicket) and isinstance(other, Ticket):
+            return True
         else:
             if self.get_price() < other.get_price():
                 return False
@@ -542,6 +546,7 @@ class Employee:
             and ride not in self.__attractions_where_work
         ):
             self.__attractions_where_work.append(ride)
+            ride.add_employee(self)
 
     def get_name(self):
         """
