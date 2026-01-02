@@ -258,7 +258,7 @@ class OPSpaceship(Spaceship):
     def complete_task(self, crewmate: Crewmate) -> bool:
         """Complete task."""
         if not self.meeting and self.game:
-            return True
+            return crewmate.complete_task()
         else:
             return False
 
@@ -323,6 +323,9 @@ class OPSpaceship(Spaceship):
 
     def end_meeting(self):
         """Meeting."""
+        if not self.meeting:
+            return
+
         counted: dict[Crewmate, int] = {}
         for i in self.votes.values():
             if i not in counted:
@@ -333,12 +336,14 @@ class OPSpaceship(Spaceship):
         if sum(counted.values()) == 0 or (
             len(self.get_alive_players()) - sum(counted.values())
         ) > max(counted.values()):
+            self.meeting = False
             return "No one was ejected. (Skipped)"
 
         maxxed = sorted(counted, key=lambda x: counted[x], reverse=True)
         if sum(counted.values()) == len(self.get_alive_players()) or (
             len(maxxed) > 1 and maxxed[0] == maxxed[1]
         ):
+            self.meeting = False
             return "No one was ejected. (Tie)"
 
         maxxed[0].set_found()
@@ -355,16 +360,21 @@ class OPSpaceship(Spaceship):
             )
             if isinstance(maxxed[0], Impostor):
                 if impostors_alive > 1:
+                    self.meeting = False
                     return f"{maxxed[0].get_color()} was an Impostor. {impostors_alive} Impostors remain."
                 else:
+                    self.meeting = False
                     return f"{maxxed[0].get_color()} was an Impostor. {impostors_alive} Impostor remains."
 
             else:
                 if impostors_alive > 1:
+                    self.meeting = False
                     return f"{maxxed[0].get_color()} was not an Impostor. {impostors_alive} Impostors remain."
                 else:
+                    self.meeting = False
                     return f"{maxxed[0].get_color()} was not an Impostor. {impostors_alive} Impostor remains."
         else:
+            self.meeting = False
             return f"{maxxed[0]} was ejected."
 
     def is_game_ended(self):
@@ -391,115 +401,3 @@ class OPSpaceship(Spaceship):
     def is_meeting(self):
         """Meeting."""
         return self.meeting
-
-
-if __name__ == "__main__":
-    print("Spaceship.")
-
-    spaceship = Spaceship()
-    print(spaceship.get_dead_players())  # -> []
-    print()
-
-    print("Let's add some crewmates.")
-    red = Crewmate("Red")
-    yellow = GuardianAngel("Yellow", tasks=5)
-    white = Crewmate("WHITE")
-
-    green = Altruist("green")
-
-    blue = Sheriff("BLUE", tasks=0)
-
-    print(red)  # -> Crewmate Red, tasks left: 10.
-    print(yellow)  # -> Guardian Angel Yellow, tasks left: 5.
-    print(blue)  # -> Sheriff Blue, tasks left: 0.
-
-    print()
-
-    print("Let's make Yellow complete a task.")
-    yellow.complete_task()
-    print(yellow)  # ->  Guardian Angel Yellow, tasks left: 4.
-    print()
-
-    print("Adding crewmates to Spaceship:")
-    spaceship.add_crewmate(red)
-    spaceship.add_crewmate(yellow)
-    spaceship.add_crewmate(green)
-    spaceship.add_crewmate(blue)
-    spaceship.add_crewmate(white)
-    print(
-        spaceship.get_player_list()
-    )  # -> [Crewmate Red, tasks left: 10., Guardian Angel Yellow, tasks left: 4., Altruist Green, tasks left: 10., Sheriff Blue, tasks left: 0., Crewmate White, tasks left: 10.]
-    print()
-
-    print("Now let's add impostors.")
-    orange = Impostor("orANge")
-    black = Impostor("black")
-    purple = Impostor("Purple")
-    spaceship.add_crewmate(orange)
-    spaceship.add_crewmate(black)
-
-    print(
-        spaceship.add_crewmate(Impostor("Blue"))
-    )  # False (Blue player already exists in Spaceship.)
-    print(spaceship.add_crewmate(purple))  # True
-    print(
-        spaceship.add_crewmate(Impostor("Pink"))
-    )  # False (No more than three impostors can be on Spaceship.)
-    print(
-        spaceship.get_impostor_list()
-    )  # -> [Impostor Orange, kills: 0., Impostor Black, kills: 0., Impostor Purple, kills: 0.]
-    print()
-
-    print("The game has begun! Orange goes for the kill.")
-    orange.kill_crewmate(yellow)
-    print(yellow.complete_task())  # -> False (Dead players cannot complete tasks.)
-    print(orange)  # -> Impostor Orange, kills: 1.
-    print(black.kill_crewmate(purple))  # -> False (You can't kill another Impostor)
-    print(spaceship.get_dead_players())  # -> [Guardian Angel Yellow, tasks left: 4.]
-    print()
-
-    print("Yellow is a Guardian angel, and can protect their allies when dead.")
-    yellow.protect_crewmate(green)
-    print(
-        orange.kill_crewmate(green)
-    )  # -> False (Green is protected by a Guardian Angel)
-    print(green.is_alive())  # -> True
-    print(green.is_protected())  # -> False
-    print()
-
-    print("Green revives their ally.")
-    purple.kill_crewmate(red)
-    print(red.is_alive())  # -> False
-    print(green.revive_crewmate(red))  # -> True
-    print(red.is_alive())  # -> True
-    print()
-
-    print("Let's check if the sorting and filtering works correctly.")
-
-    print(red.complete_task())  # -> True
-    print(blue.complete_task())  # -> False (Blue has 0 tasks remaining.)
-    print(
-        spaceship.get_dead_players()
-    )  # -> [Guardian Angel Yellow, tasks left: 4., Altruist Green, tasks left: 10.]
-    print(spaceship.get_role_of_player(blue))  # -> Sheriff
-    print(
-        spaceship.sort_crewmates_by_remaining_tasks()
-    )  # -> [Sheriff Blue, tasks left: 0., Crewmate Red, tasks left: 9., Crewmate White, tasks left: 10.]
-    purple.kill_crewmate(blue)
-    print(
-        spaceship.sort_impostors_by_kills()
-    )  # -> [Impostor Purple, kills: 2., Impostor Orange, kills: 1., Impostor Black, kills: 0.]
-    print(
-        spaceship.get_regular_crewmates()
-    )  # -> [Crewmate Red, tasks left: 9., Crewmate White, tasks left: 10.]
-    print()
-
-    print(
-        "Let's check that crewmates cannot interact with crewmates on other spaceships."
-    )
-    spaceship2 = Spaceship()
-    red2 = Crewmate("Red")
-    print(
-        spaceship2.add_crewmate(red2)
-    )  # True (Even if a red crewmate exists on another spaceship, this spaceship doesn't have one.)
-    print(purple.kill_crewmate(red2))  # False (The crewmate is on another spaceship)

@@ -79,16 +79,21 @@ def add_employee_3():
 
 
 class TestEmployee:
+    """Test."""
+
     def test_assign_ride(self, add_ride_1, add_employee_1):
+        """Test."""
         employee = add_employee_1
         assert employee.get_assigned_rides() == []
         employee.assign_ride(add_ride_1)
         assert employee.get_assigned_rides() == [add_ride_1]
 
     def test_get_name(self, add_employee_3):
+        """Test."""
         employee = add_employee_3
         assert employee.get_name() == "Cleaner"
 
     def test_get_role(self, add_employee_3):
+        """Test."""
         employee = add_employee_3
         assert employee.get_role() == linnanmaki.EmployeeRole.CLEANER
