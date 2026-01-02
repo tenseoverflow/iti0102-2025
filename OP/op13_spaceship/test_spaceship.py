@@ -256,12 +256,12 @@ def test_tasks(
 
 
 def test_before_game(
-    add_spaceship,
-    add_crewmate_red,
-    add_guardian,
-    add_altruist,
-    add_impostor_black,
-    add_sheriff,
+    add_spaceship: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_guardian: spaceship.GuardianAngel,
+    add_altruist: spaceship.Altruist,
+    add_impostor_black: spaceship.Impostor,
+    add_sheriff: spaceship.Sheriff,
 ):
     """Test."""
     add_spaceship.add_crewmate(add_crewmate_red)
@@ -284,12 +284,12 @@ def test_before_game(
 
 
 def test_hard_game_impostors(
-    add_spaceship_hard,
-    add_crewmate_red,
-    add_guardian,
-    add_impostor_orange,
-    add_altruist,
-    add_sheriff,
+    add_spaceship_hard: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_guardian: spaceship.GuardianAngel,
+    add_impostor_orange: spaceship.Impostor,
+    add_altruist: spaceship.Altruist,
+    add_sheriff: spaceship.Sheriff,
 ):
     """Test."""
     the_whole_shabang(
@@ -344,13 +344,13 @@ def test_hard_game_impostors(
 
 
 def test_hard_game_crewmates(
-    add_spaceship_hard,
-    add_crewmate_red,
-    add_guardian,
-    add_impostor_orange,
-    add_altruist,
-    add_sheriff,
-    add_impostor_black,
+    add_spaceship_hard: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_guardian: spaceship.GuardianAngel,
+    add_impostor_orange: spaceship.Impostor,
+    add_altruist: spaceship.Altruist,
+    add_sheriff: spaceship.Sheriff,
+    add_impostor_black: spaceship.Impostor,
 ):
     """Test."""
     the_whole_shabang(
@@ -384,13 +384,13 @@ def test_hard_game_crewmates(
 
 
 def test_easy_game_crewmated(
-    add_spaceship,
-    add_crewmate_red,
-    add_guardian,
-    add_impostor_orange,
-    add_altruist,
-    add_sheriff,
-    add_impostor_black,
+    add_spaceship: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_guardian: spaceship.GuardianAngel,
+    add_impostor_orange: spaceship.Impostor,
+    add_altruist: spaceship.Altruist,
+    add_sheriff: spaceship.Sheriff,
+    add_impostor_black: spaceship.Impostor,
 ):
     """Test."""
     the_whole_shabang(
@@ -424,13 +424,163 @@ def test_easy_game_crewmated(
     assert add_spaceship.is_game_ongoing() is False
 
 
-def test_easy_game_impostors(
-    add_spaceship,
-    add_crewmate_red,
-    add_impostor_orange,
-    add_altruist,
-    add_sheriff,
-    add_impostor_black,
+def test_multiple_impostors_ejected(
+    add_spaceship: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_impostor_orange: spaceship.Impostor,
+    add_altruist: spaceship.Altruist,
+    add_sheriff: spaceship.Sheriff,
+    add_impostor_black: spaceship.Impostor,
+    add_impostor_purple: spaceship.Impostor,
+    add_guardian: spaceship.GuardianAngel,
+):
+    """Test."""
+    the_whole_shabang(
+        add_spaceship,
+        add_crewmate_red,
+        add_altruist,
+        add_sheriff,
+        add_guardian,
+        add_impostor_orange,
+        add_impostor_black,
+        add_impostor_purple,
+    )
+
+    assert add_spaceship.is_game_ongoing() is True
+
+    add_spaceship.kill_crewmate(add_impostor_orange, add_crewmate_red)
+
+    add_spaceship.report_dead_body(add_altruist, add_crewmate_red)
+
+    add_spaceship.cast_vote(add_altruist, add_impostor_orange)
+    add_spaceship.cast_vote(add_sheriff, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_black, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_orange, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_purple, add_impostor_orange)
+    add_spaceship.cast_vote(add_guardian, add_impostor_orange)
+
+    assert add_spaceship.end_meeting() == "Orange was an Impostor. 2 Impostors remain."
+
+
+def test_one_impostor_ejected(
+    add_spaceship: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_impostor_orange: spaceship.Impostor,
+    add_altruist: spaceship.Altruist,
+    add_sheriff: spaceship.Sheriff,
+    add_impostor_black: spaceship.Impostor,
+    add_guardian: spaceship.GuardianAngel,
+):
+    """Test."""
+    the_whole_shabang(
+        add_spaceship,
+        add_crewmate_red,
+        add_altruist,
+        add_sheriff,
+        add_guardian,
+        add_impostor_orange,
+        add_impostor_black,
+    )
+
+    assert add_spaceship.is_game_ongoing() is True
+
+    add_spaceship.kill_crewmate(add_impostor_orange, add_crewmate_red)
+
+    add_spaceship.report_dead_body(add_altruist, add_crewmate_red)
+
+    add_spaceship.cast_vote(add_altruist, add_impostor_orange)
+    add_spaceship.cast_vote(add_sheriff, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_black, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_orange, add_impostor_orange)
+    add_spaceship.cast_vote(add_guardian, add_impostor_orange)
+
+    assert add_spaceship.end_meeting() == "Orange was an Impostor. 1 Impostor remains."
+
+
+def test_multiple_impostors_crewmate_ejected(
+    add_spaceship: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_impostor_orange: spaceship.Impostor,
+    add_altruist: spaceship.Altruist,
+    add_sheriff: spaceship.Sheriff,
+    add_impostor_black: spaceship.Impostor,
+    add_guardian: spaceship.GuardianAngel,
+):
+    """Test."""
+    crewmate_1 = spaceship.Crewmate("White")
+    crewmate_2 = spaceship.Crewmate("Pink")
+    add_spaceship.add_crewmate(crewmate_1)
+    add_spaceship.add_crewmate(crewmate_2)
+    the_whole_shabang(
+        add_spaceship,
+        add_crewmate_red,
+        add_altruist,
+        add_sheriff,
+        add_guardian,
+        add_impostor_orange,
+        add_impostor_black,
+    )
+
+    assert add_spaceship.is_game_ongoing() is True
+
+    add_spaceship.kill_crewmate(add_impostor_orange, add_crewmate_red)
+
+    add_spaceship.report_dead_body(add_altruist, add_crewmate_red)
+
+    add_spaceship.cast_vote(add_altruist, add_guardian)
+    add_spaceship.cast_vote(add_sheriff, add_guardian)
+    add_spaceship.cast_vote(add_impostor_black, add_guardian)
+    add_spaceship.cast_vote(add_impostor_orange, add_guardian)
+    add_spaceship.cast_vote(crewmate_1, add_guardian)
+    add_spaceship.cast_vote(crewmate_2, add_guardian)
+    add_spaceship.cast_vote(add_guardian, add_guardian)
+
+    assert (
+        add_spaceship.end_meeting() == "Yellow was not an Impostor. 2 Impostors remain."
+    )
+
+
+def test_one_impostor_crewmate_ejected(
+    add_spaceship: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_impostor_orange: spaceship.Impostor,
+    add_altruist: spaceship.Altruist,
+    add_sheriff: spaceship.Sheriff,
+    add_guardian: spaceship.GuardianAngel,
+):
+    """Test."""
+    the_whole_shabang(
+        add_spaceship,
+        add_crewmate_red,
+        add_altruist,
+        add_sheriff,
+        add_guardian,
+        add_impostor_orange,
+    )
+
+    assert add_spaceship.is_game_ongoing() is True
+
+    add_spaceship.kill_crewmate(add_impostor_orange, add_crewmate_red)
+
+    add_spaceship.report_dead_body(add_altruist, add_crewmate_red)
+
+    add_spaceship.cast_vote(add_altruist, add_guardian)
+    add_spaceship.cast_vote(add_sheriff, add_guardian)
+    add_spaceship.cast_vote(add_impostor_orange, add_guardian)
+    add_spaceship.cast_vote(add_guardian, add_guardian)
+
+    assert (
+        add_spaceship.end_meeting() == "Yellow was not an Impostor. 1 Impostor remains."
+    )
+
+
+def test_sheriff(
+    add_spaceship: spaceship.OPSpaceship,
+    add_crewmate_red: spaceship.Crewmate,
+    add_impostor_orange: spaceship.Impostor,
+    add_altruist: spaceship.Altruist,
+    add_sheriff: spaceship.Sheriff,
+    add_impostor_black: spaceship.Impostor,
 ):
     """Test."""
     the_whole_shabang(
@@ -441,20 +591,14 @@ def test_easy_game_impostors(
         add_impostor_orange,
         add_impostor_black,
     )
+    assert (
+        add_spaceship.kill_impostor(add_sheriff, add_impostor_black)
+        == "Impostor Black was killed."
+    )
+    assert add_impostor_black.is_alive() is False
 
-    assert add_spaceship.is_game_ongoing() is True
-
-    add_spaceship.kill_crewmate(add_impostor_orange, add_crewmate_red)
-
-    add_spaceship.report_dead_body(add_guardian, add_crewmate_red)
-
-    add_spaceship.cast_vote(add_altruist, add_impostor_orange)
-    add_spaceship.cast_vote(add_sheriff, add_impostor_orange)
-    add_spaceship.cast_vote(add_impostor_black, add_impostor_orange)
-    add_spaceship.cast_vote(add_impostor_orange, add_impostor_orange)
-
-    assert add_spaceship.end_meeting() == "Orange was an Impostor. 1 Impostor remains."
-
-    assert add_spaceship.kill_impostor(add_sheriff, add_altruist) == "Impostors won."
-
-    assert add_spaceship.is_game_ongoing() is False
+    assert (
+        add_spaceship.kill_impostor(add_sheriff, add_crewmate_red)
+        == f"Sheriff {add_sheriff.get_color()} guessed wrong."
+    )
+    assert add_sheriff.is_alive() is False
