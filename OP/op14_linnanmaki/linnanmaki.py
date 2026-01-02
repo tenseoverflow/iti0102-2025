@@ -62,7 +62,7 @@ class Ride:
             and self.__status != RideStatus.CLOSED
         ):
             if visitor.get_age() <= 14:
-                self.__status = RideStatus.NEED_MAINTENANCE
+                self.__status = RideStatus.NEEDS_MAINTENANCE
                 self.__status_ticker += 1
 
             if self.__status_ticker >= 3:
@@ -120,7 +120,7 @@ class Ride:
 
     def repair(self, employee: "Employee"):
         """Repair."""
-        if self.__status == RideStatus.NEED_MAINTENANCE and (
+        if self.__status == RideStatus.NEEDS_MAINTENANCE and (
             employee.get_role() == EmployeeRole.MANAGER
             or (
                 employee.get_role() == EmployeeRole.RIDE_OPERATOR
@@ -172,15 +172,18 @@ class Visitor:
         """
         if (
             isinstance(ticket, PremiumTicket)
-            and list(filter(lambda x: isinstance(x, PremiumTicket), self.__tickets))
+            and len(
+                list(filter(lambda x: isinstance(x, PremiumTicket), self.__tickets))
+            )
+            == 0
             and self.__balance >= ticket.get_price()
         ):
             self.__tickets.append(ticket)
             self.__balance -= ticket.get_price()
             return True
-
-        if (
+        elif (
             isinstance(ticket, Ticket)
+            and not isinstance(ticket, PremiumTicket)
             and self.__height >= ticket.get_ride().get_height_requirement()
             and self.__balance >= ticket.get_price()
         ):
@@ -300,7 +303,7 @@ class Visitor:
 
     def tickets_sorted(self):
         """Tickets sorted."""
-        return sorted(self.__ticket_history, reverse=True)
+        return sorted(self.__ticket_history)
 
 
 class Ticket:
@@ -385,9 +388,9 @@ class Ticket:
     @staticmethod
     def create_ticket(ride: Ride, ticket):
         """Create ticket."""
-        if isinstance(ticket, PremiumTicket):
+        if ticket is PremiumTicket:
             return PremiumTicket(ride, 40)
-        elif isinstance(ticket, Ticket):
+        elif ticket is Ticket and ticket is not PremiumTicket:
             return Ticket(ride, 20)
         else:
             raise ValueError("Invalid ticket type")
@@ -491,7 +494,7 @@ class RideStatus(Enum):
     """
 
     OPERATIONAL = "The ride is functioning normally."
-    NEED_MAINTENANCE = "The ride requires maintenance but is not yet closed."
+    NEEDS_MAINTENANCE = "The ride requires maintenance but is not yet closed."
     CLOSED = "The ride is permanently closed and cannot be used."
 
 
@@ -583,3 +586,109 @@ class Employee:
             str: The employee's name and role in human-readable form.
         """
         return f"{self.__name} ({self.__role})"
+
+
+if __name__ == "__main__":
+    # Basic playground to manually exercise core behaviors.
+
+    # Set up park and rides
+    park = LinnanMaki([])
+    raketti = Ride(
+        RideType.RAKETTI,
+        capacity=1,
+        duration=120,
+        height_requirement=120,
+        linnanmaki=park,
+    )
+    helikopteri = Ride(
+        RideType.HELIKOPTERI,
+        capacity=2,
+        duration=90,
+        height_requirement=110,
+        linnanmaki=park,
+    )
+    park.add_ride(raketti)
+    park.add_ride(helikopteri)
+
+    # Employees (one operator assigned to Raketti, one manager)
+    operator = Employee("Otto Operator", EmployeeRole.RIDE_OPERATOR)
+    manager = Employee("Mia Manager", EmployeeRole.MANAGER)
+    park.add_employee(operator)
+    park.add_employee(manager)
+    operator.assign_ride(raketti)
+
+    # Trigger maintenance with a young rider and repair by operator
+    child = Visitor("Kalle", age=10, balance=100, height=140)
+    ticket_for_child = Ticket.create_ticket(raketti, Ticket)
+    child.buy_ticket(ticket_for_child)
+    raketti.add_rider(child, ticket_for_child)
+    status_after_child = getattr(raketti, "_Ride__status")
+    print(
+        "After child ride needs maintenance:",
+        status_after_child is RideStatus.NEEDS_MAINTENANCE,
+    )
+    print("Operator repair success:", raketti.repair(operator))
+    status_after_operator = getattr(raketti, "_Ride__status")
+    print(
+        "Status after operator repair:", status_after_operator is RideStatus.OPERATIONAL
+    )
+
+    # Trigger maintenance again and repair by manager
+    ticket_for_child_2 = Ticket.create_ticket(raketti, Ticket)
+    child.buy_ticket(ticket_for_child_2)
+    raketti.add_rider(child, ticket_for_child_2)
+    status_after_second_child = getattr(raketti, "_Ride__status")
+    print(
+        "After second ride needs maintenance:",
+        status_after_second_child is RideStatus.NEEDS_MAINTENANCE,
+    )
+    print("Manager repair success:", raketti.repair(manager))
+    status_after_manager = getattr(raketti, "_Ride__status")
+    print(
+        "Status after manager repair:", status_after_manager is RideStatus.OPERATIONAL
+    )
+
+    # Buying premium ticket only once: second attempt should be blocked by current Visitor.buy_ticket logic
+    premium_visitor = Visitor("Paula", age=22, balance=100, height=180)
+    premium_ticket_one = Ticket.create_ticket(helikopteri, PremiumTicket)
+    premium_ticket_two = Ticket.create_ticket(helikopteri, PremiumTicket)
+    first_premium_purchase = premium_visitor.buy_ticket(premium_ticket_one)
+    second_premium_purchase = premium_visitor.buy_ticket(premium_ticket_two)
+    print("Premium ticket first purchase allowed:", first_premium_purchase)
+    print(
+        "Premium ticket second purchase allowed (expected False if only one allowed):",
+        second_premium_purchase,
+    )
+    owned_premium_count = len(
+        list(
+            filter(
+                lambda t: isinstance(t, PremiumTicket), premium_visitor.get_tickets()
+            )
+        )
+    )
+    print("Premium tickets currently owned:", owned_premium_count)
+
+    # Ticket ordering via tickets_sorted (history sorted with __lt__ rules)
+    order_visitor = Visitor("Oliver", age=30, balance=200, height=190)
+    base_ticket = Ticket.create_ticket(raketti, Ticket)
+    premium_for_history = Ticket.create_ticket(raketti, PremiumTicket)
+    order_visitor.get_tickets().extend([base_ticket, premium_for_history])
+    order_visitor.add_ticket_to_history(base_ticket)
+    order_visitor.add_ticket_to_history(premium_for_history)
+    print("Ticket history sorted (premium should come first with reverse ordering):")
+    for ticket in order_visitor.tickets_sorted():
+        print(" -", ticket)
+
+    # Ticket factory helper checks
+    factory_ticket = Ticket.create_ticket(raketti, Ticket)
+    factory_premium = Ticket.create_ticket(raketti, PremiumTicket)
+    print(
+        "Factory ticket type/price:",
+        type(factory_ticket).__name__,
+        factory_ticket.get_price(),
+    )
+    print(
+        "Factory premium type/price:",
+        type(factory_premium).__name__,
+        factory_premium.get_price(),
+    )
