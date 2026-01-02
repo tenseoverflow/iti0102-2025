@@ -218,20 +218,21 @@ class OPSpaceship(Spaceship):
 
     def add_crewmate(self, crewmate: Crewmate) -> bool:
         """Add crewmate."""
-        return super().add_crewmate(crewmate)
+        if not self.game:
+            return super().add_crewmate(crewmate)
+
+        return False
 
     def kill_impostor(self, sheriff: Sheriff, crewmate: Crewmate) -> str:
         """Kill crewmate."""
         if not self.meeting and self.game:
             killed = sheriff.kill_impostor(crewmate)
             if killed:
-                if not self.get_impostor_list():
-                    return "Crewmates won."
+                self.is_game_ended()
 
                 return f"Impostor {crewmate.get_color()} was killed."
             else:
-                if not self.get_crewmate_list():
-                    return "Impostors won."
+                self.is_game_ended()
 
                 return f"Sheriff {sheriff.get_color()} guessed wrong."
 
@@ -242,13 +243,11 @@ class OPSpaceship(Spaceship):
         if not self.meeting and self.game:
             killed = impostor.kill_crewmate(crewmate)
             if killed:
-                if not self.get_crewmate_list():
-                    return "Impostors won."
+                self.is_game_ended()
 
                 return f"{crewmate.get_color()} was killed."
             else:
-                if not self.get_impostor_list():
-                    return "Crewmates won."
+                self.is_game_ended()
 
         return f"Failed to kill {crewmate.get_color()}."
 
@@ -284,7 +283,7 @@ class OPSpaceship(Spaceship):
         if (
             len(self.get_impostor_list()) > 1
             and len(self.get_crewmate_list()) > 2
-            and len(self.get_crewmate_list()) > len(self.get_impostor_list())
+            and len(self.get_crewmate_list()) >= len(self.get_impostor_list())
             and not self.game
         ):
             self.game = True
@@ -349,16 +348,16 @@ class OPSpaceship(Spaceship):
                 list(filter(lambda x: x.is_alive(), self.get_impostor_list()))
             )
             if isinstance(maxxed[0], Impostor):
-                if impostors_alive > 0:
-                    return f"{maxxed[0].get_color()} was an Impostor. {impostors_alive} Impostors remains."
-                else:
+                if impostors_alive > 1:
                     return f"{maxxed[0].get_color()} was an Impostor. {impostors_alive} Impostors remain."
+                else:
+                    return f"{maxxed[0].get_color()} was an Impostor. {impostors_alive} Impostor remains."
 
             else:
-                if impostors_alive > 0:
-                    return f"{maxxed[0].get_color()} was not an Impostor. {impostors_alive} Impostors remains."
-                else:
+                if impostors_alive > 1:
                     return f"{maxxed[0].get_color()} was not an Impostor. {impostors_alive} Impostors remain."
+                else:
+                    return f"{maxxed[0].get_color()} was not an Impostor. {impostors_alive} Impostor remains."
         else:
             return f"{maxxed[0]} was ejected."
 
