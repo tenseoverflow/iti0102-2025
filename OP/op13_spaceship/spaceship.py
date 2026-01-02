@@ -342,7 +342,7 @@ class OPSpaceship(Spaceship):
 
         maxxed = sorted(counted, key=lambda x: counted[x], reverse=True)
         if sum(counted.values()) == len(self.get_alive_players()) or (
-            len(maxxed) > 1 and maxxed[0] == maxxed[1]
+            len(maxxed) > 1 and counted[maxxed[0]] == counted[maxxed[1]]
         ):
             self.votes.clear()
             self.meeting = False
@@ -384,8 +384,10 @@ class OPSpaceship(Spaceship):
         if len(list(filter(lambda x: x.is_alive(), self.get_crewmate_list()))) <= len(
             list(filter(lambda x: x.is_alive(), self.get_impostor_list()))
         ):
+            self.game = False
             return "Impostors won."
         elif not len(list(filter(lambda x: x.is_alive(), self.get_impostor_list()))):
+            self.game = False
             return "Crewmates won."
 
     def get_votes(self):

@@ -310,4 +310,151 @@ def test_hard_game_impostors(
 
     assert add_spaceship_hard.report_dead_body(add_guardian, add_crewmate_red) is True
 
+    assert add_spaceship_hard.cast_vote(add_crewmate_red, add_impostor_orange) is False
+
+    assert add_spaceship_hard.is_meeting() is True
+
+    assert add_spaceship_hard.end_meeting() == "No one was ejected. (Skipped)"
+
+    assert add_spaceship_hard.is_meeting() is False
+
+    assert (
+        add_spaceship_hard.kill_crewmate(add_impostor_orange, add_sheriff)
+        == "Blue was killed."
+    )
+
+    assert add_spaceship_hard.report_dead_body(add_altruist, add_sheriff) is True
+
+    assert add_spaceship_hard.cast_vote(add_altruist, add_impostor_orange) is True
+    assert add_spaceship_hard.cast_vote(add_guardian, add_altruist) is True
+
+    assert add_spaceship_hard.get_votes() == {
+        add_altruist: add_impostor_orange,
+        add_guardian: add_altruist,
+    }
+
+    assert add_spaceship_hard.end_meeting() == "No one was ejected. (Tie)"
+
+    assert (
+        add_spaceship_hard.kill_crewmate(add_impostor_orange, add_guardian)
+        == "Impostors won."
+    )
+
     assert add_spaceship_hard.is_game_ongoing() is False
+
+
+def test_hard_game_crewmates(
+    add_spaceship_hard,
+    add_crewmate_red,
+    add_guardian,
+    add_impostor_orange,
+    add_altruist,
+    add_sheriff,
+    add_impostor_black,
+):
+    """Test."""
+    the_whole_shabang(
+        add_spaceship_hard,
+        add_crewmate_red,
+        add_guardian,
+        add_altruist,
+        add_sheriff,
+        add_impostor_orange,
+        add_impostor_black,
+    )
+
+    assert add_spaceship_hard.is_game_ongoing() is True
+
+    add_spaceship_hard.kill_crewmate(add_impostor_orange, add_crewmate_red)
+
+    add_spaceship_hard.report_dead_body(add_guardian, add_crewmate_red)
+
+    add_spaceship_hard.cast_vote(add_guardian, add_impostor_orange)
+    add_spaceship_hard.cast_vote(add_altruist, add_impostor_orange)
+    add_spaceship_hard.cast_vote(add_sheriff, add_impostor_orange)
+
+    assert add_spaceship_hard.end_meeting() == "Orange was ejected."
+
+    assert (
+        add_spaceship_hard.kill_impostor(add_sheriff, add_impostor_black)
+        == "Crewmates won."
+    )
+
+    assert add_spaceship_hard.is_game_ongoing() is False
+
+
+def test_easy_game_crewmated(
+    add_spaceship,
+    add_crewmate_red,
+    add_guardian,
+    add_impostor_orange,
+    add_altruist,
+    add_sheriff,
+    add_impostor_black,
+):
+    """Test."""
+    the_whole_shabang(
+        add_spaceship,
+        add_crewmate_red,
+        add_guardian,
+        add_altruist,
+        add_sheriff,
+        add_impostor_orange,
+        add_impostor_black,
+    )
+
+    assert add_spaceship.is_game_ongoing() is True
+
+    add_spaceship.kill_crewmate(add_impostor_orange, add_crewmate_red)
+
+    add_spaceship.report_dead_body(add_guardian, add_crewmate_red)
+
+    add_spaceship.cast_vote(add_guardian, add_impostor_orange)
+    add_spaceship.cast_vote(add_altruist, add_impostor_orange)
+    add_spaceship.cast_vote(add_sheriff, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_black, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_orange, add_impostor_orange)
+
+    assert add_spaceship.end_meeting() == "Orange was an Impostor. 1 Impostor remains."
+
+    assert (
+        add_spaceship.kill_impostor(add_sheriff, add_impostor_black) == "Crewmates won."
+    )
+
+    assert add_spaceship.is_game_ongoing() is False
+
+
+def test_easy_game_impostors(
+    add_spaceship,
+    add_crewmate_red,
+    add_impostor_orange,
+    add_altruist,
+    add_sheriff,
+    add_impostor_black,
+):
+    """Test."""
+    the_whole_shabang(
+        add_spaceship,
+        add_crewmate_red,
+        add_altruist,
+        add_sheriff,
+        add_impostor_orange,
+        add_impostor_black,
+    )
+
+    assert add_spaceship.is_game_ongoing() is True
+
+    add_spaceship.kill_crewmate(add_impostor_orange, add_crewmate_red)
+
+    add_spaceship.report_dead_body(add_guardian, add_crewmate_red)
+
+    add_spaceship.cast_vote(add_altruist, add_impostor_orange)
+    add_spaceship.cast_vote(add_sheriff, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_black, add_impostor_orange)
+    add_spaceship.cast_vote(add_impostor_orange, add_impostor_orange)
+
+    assert add_spaceship.end_meeting() == "Orange was an Impostor. 1 Impostor remains."
+
+    assert add_spaceship.kill_impostor(add_sheriff, add_altruist) == "Impostors won."
+
+    assert add_spaceship.is_game_ongoing() is False
