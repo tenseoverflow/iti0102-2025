@@ -336,9 +336,8 @@ class OPSpaceship(Spaceship):
             return "No one was ejected. (Skipped)"
 
         maxxed = sorted(counted, key=lambda x: counted[x], reverse=True)
-        if (
-            sum(counted.values()) == len(self.get_alive_players())
-            or maxxed[0] == maxxed[1]
+        if sum(counted.values()) == len(self.get_alive_players()) or (
+            len(maxxed) > 1 and maxxed[0] == maxxed[1]
         ):
             return "No one was ejected. (Tie)"
 
@@ -373,7 +372,7 @@ class OPSpaceship(Spaceship):
         if len(list(filter(lambda x: x.is_alive(), self.get_crewmate_list()))) <= len(
             list(filter(lambda x: x.is_alive(), self.get_impostor_list()))
         ):
-            return "Impostors won"
+            return "Impostors won."
         elif not len(list(filter(lambda x: x.is_alive(), self.get_impostor_list()))):
             return "Crewmates won."
 
