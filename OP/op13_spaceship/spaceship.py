@@ -228,11 +228,13 @@ class OPSpaceship(Spaceship):
         if not self.meeting and self.game:
             killed = sheriff.kill_impostor(crewmate)
             if killed:
-                self.is_game_ended()
+                if i := self.is_game_ended():
+                    return i
 
                 return f"Impostor {crewmate.get_color()} was killed."
             else:
-                self.is_game_ended()
+                if i := self.is_game_ended():
+                    return i
 
                 return f"Sheriff {sheriff.get_color()} guessed wrong."
 
@@ -243,11 +245,13 @@ class OPSpaceship(Spaceship):
         if not self.meeting and self.game:
             killed = impostor.kill_crewmate(crewmate)
             if killed:
-                self.is_game_ended()
+                if i := self.is_game_ended():
+                    return i
 
                 return f"{crewmate.get_color()} was killed."
             else:
-                self.is_game_ended()
+                if i := self.is_game_ended():
+                    return i
 
         return f"Failed to kill {crewmate.get_color()}."
 
@@ -281,10 +285,9 @@ class OPSpaceship(Spaceship):
     def start_game(self) -> bool:
         """Start."""
         if (
-            len(self.get_impostor_list()) > 1
-            and len(self.get_crewmate_list()) > 2
-            and len(self.get_crewmate_list()) >= len(self.get_impostor_list())
-            and not self.game
+            len(self.get_impostor_list()) >= 1
+            and len(self.get_crewmate_list()) >= 2
+            and len(self.get_crewmate_list()) > len(self.get_impostor_list())
         ):
             self.game = True
             return True
@@ -327,7 +330,9 @@ class OPSpaceship(Spaceship):
 
             counted[i] += 1
 
-        if sum(counted.values()) < len(self.get_alive_players()):
+        if sum(counted.values()) == 0 or (
+            len(self.get_alive_players()) - sum(counted.values())
+        ) > max(counted.values()):
             return "No one was ejected. (Skipped)"
 
         maxxed = sorted(counted, key=lambda x: counted[x], reverse=True)
@@ -339,6 +344,8 @@ class OPSpaceship(Spaceship):
 
         maxxed[0].set_found()
         maxxed[0].alive = False
+
+        self.votes.clear()
 
         if ended := self.is_game_ended():
             return ended
