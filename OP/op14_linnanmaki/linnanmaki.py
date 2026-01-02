@@ -167,12 +167,19 @@ class Visitor:
         :return: True if purchase successful, else False.
         """
         if (
-            (
-                isinstance(ticket, PremiumTicket)
-                and filter(lambda x: isinstance(x, PremiumTicket), self.__tickets)
-            )
-            or (self.__height >= ticket.get_ride().get_height_requirement())
-        ) and self.__balance >= ticket.get_price():
+            isinstance(ticket, PremiumTicket)
+            and filter(lambda x: isinstance(x, PremiumTicket), self.__tickets)
+            and self.__balance >= ticket.get_price()
+        ):
+            self.__tickets.append(ticket)
+            self.__balance -= ticket.get_price()
+            return True
+
+        if (
+            isinstance(ticket, Ticket)
+            and self.__height >= ticket.get_ride().get_height_requirement()
+            and self.__balance >= ticket.get_price()
+        ):
             self.__tickets.append(ticket)
             self.__balance -= ticket.get_price()
             return True
@@ -346,9 +353,9 @@ class Ticket:
     def __lt__(self, other: "Ticket | PremiumTicket"):
         """Lt."""
         if isinstance(other, PremiumTicket) and isinstance(self, Ticket):
-            return False
-        elif isinstance(self, PremiumTicket) and isinstance(other, Ticket):
             return True
+        elif isinstance(self, PremiumTicket) and isinstance(other, Ticket):
+            return False
         else:
             if self.get_price() < other.get_price():
                 return False
@@ -372,7 +379,8 @@ class Ticket:
                     )
 
     @staticmethod
-    def create_ticket(ride: Ride, ticket: "Ticket | PremiumTicket"):
+    def create_ticket(ride: Ride, ticket):
+        """Create ticket."""
         if isinstance(ticket, PremiumTicket):
             return PremiumTicket(ride, 40)
         elif isinstance(ticket, Ticket):
