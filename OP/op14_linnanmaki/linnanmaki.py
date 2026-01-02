@@ -372,10 +372,10 @@ class Ticket:
         ):
             return True
         else:
-            if self.get_price() < other.get_price():
-                return False
-            elif self.get_price() > other.get_price():
+            if self.get_price() > other.get_price():
                 return True
+            elif self.get_price() < other.get_price():
+                return False
             else:
                 if (
                     self.get_ride().get_ride_duration()
