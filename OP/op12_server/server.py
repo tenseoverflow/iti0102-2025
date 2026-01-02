@@ -130,7 +130,7 @@ class Server:
         fivers = len(message) / 5
 
         temp = []
-        for i in range(int(fivers)):
+        for _ in range(int(fivers)):
             temp.append(message[:5])
             message = message[5:]
 

@@ -359,39 +359,22 @@ class Ticket:
 
     def __lt__(self, other: "Ticket | PremiumTicket"):
         """Lt."""
-        if (
-            type(other) is PremiumTicket
-            and type(self) is not PremiumTicket
-            and type(self) is Ticket
-        ):
-            return False
-        elif (
-            type(self) is PremiumTicket
-            and type(other) is not PremiumTicket
-            and type(other) is Ticket
-        ):
+        if isinstance(self, PremiumTicket) and not isinstance(other, PremiumTicket):
             return True
-        else:
-            if self.get_price() > other.get_price():
-                return True
-            elif self.get_price() < other.get_price():
-                return False
-            else:
-                if (
-                    self.get_ride().get_ride_duration()
-                    > other.get_ride().get_ride_duration()
-                ):
-                    return True
-                elif (
-                    self.get_ride().get_ride_duration()
-                    < other.get_ride().get_ride_duration()
-                ):
-                    return False
-                else:
-                    return (
-                        self.get_ride().get_ride_name()
-                        < other.get_ride().get_ride_name()
-                    )
+        if isinstance(other, PremiumTicket) and not isinstance(self, PremiumTicket):
+            return False
+
+        if self.get_price() > other.get_price():
+            return True
+        if self.get_price() < other.get_price():
+            return False
+
+        if self.get_ride().get_ride_duration() > other.get_ride().get_ride_duration():
+            return True
+        if self.get_ride().get_ride_duration() < other.get_ride().get_ride_duration():
+            return False
+
+        return self.get_ride().get_ride_name() < other.get_ride().get_ride_name()
 
     @staticmethod
     def create_ticket(ride: Ride, ticket):
