@@ -11,6 +11,7 @@ class Crewmate:
         self.alive = True
         self.protected = False
         self.spaceship = None
+        self.found = False
 
     def get_color(self):
         return self.color
@@ -30,6 +31,14 @@ class Crewmate:
             return True
         else:
             return False
+
+    def get_found(self):
+        """Found."""
+        return self.found
+
+    def set_found(self):
+        """Found."""
+        self.found = True
 
 
 class Sheriff(Crewmate):
@@ -208,7 +217,175 @@ class OPSpaceship(Spaceship):
         self.game = False
 
     def add_crewmate(self, crewmate: Crewmate) -> bool:
+        """Add crewmate."""
         return super().add_crewmate(crewmate)
+
+    def kill_impostor(self, sheriff: Sheriff, crewmate: Crewmate) -> str:
+        """Kill crewmate."""
+        if not self.meeting and self.game:
+            killed = sheriff.kill_impostor(crewmate)
+            if killed:
+                if not self.get_impostor_list():
+                    return "Crewmates won."
+
+                return f"Impostor {crewmate.get_color()} was killed."
+            else:
+                if not self.get_crewmate_list():
+                    return "Impostors won."
+
+                return f"Sheriff {sheriff.get_color()} guessed wrong."
+
+        return f"Failed to kill {crewmate.get_color()}."
+
+    def kill_crewmate(self, impostor: Impostor, crewmate: Crewmate) -> str:
+        """Kill crewmate."""
+        if not self.meeting and self.game:
+            killed = impostor.kill_crewmate(crewmate)
+            if killed:
+                if not self.get_crewmate_list():
+                    return "Impostors won."
+
+                return f"{crewmate.get_color()} was killed."
+            else:
+                if not self.get_impostor_list():
+                    return "Crewmates won."
+
+        return f"Failed to kill {crewmate.get_color()}."
+
+    def complete_task(self, crewmate: Crewmate) -> bool:
+        """Complete task."""
+        if not self.meeting and self.game:
+            return True
+        else:
+            return False
+
+    def revive_crewmate(self, altruist: Altruist, crewmate: Crewmate) -> bool:
+        """Revive."""
+        if self.game and not self.meeting:
+            revive = altruist.revive_crewmate(crewmate)
+
+            if revive:
+                return True
+
+        return False
+
+    def protect_crewmate(self, angel: GuardianAngel, crewmate: Crewmate) -> bool:
+        """Protect."""
+        if self.game and not self.meeting:
+            protected = angel.protect_crewmate(crewmate)
+
+            if protected:
+                return True
+
+        return False
+
+    def start_game(self) -> bool:
+        """Start."""
+        if (
+            len(self.get_impostor_list()) > 1
+            and len(self.get_crewmate_list()) > 2
+            and len(self.get_crewmate_list()) > len(self.get_impostor_list())
+            and not self.game
+        ):
+            self.game = True
+            return True
+
+        return False
+
+    def report_dead_body(self, reporting_player: Crewmate, dead_body: Crewmate) -> bool:
+        """Report."""
+        if (
+            reporting_player.is_alive()
+            and not dead_body.is_alive()
+            and not dead_body.get_found()
+        ):
+            self.meeting = True
+            dead_body.set_found()
+
+            return True
+
+        return False
+
+    def cast_vote(self, player: Crewmate, vote: Crewmate) -> bool:
+        """Cast."""
+        if (
+            self.meeting
+            and player not in self.votes.keys()
+            and player.is_alive()
+            and vote.is_alive()
+        ):
+            self.votes.update({player: vote})
+            return True
+
+        return False
+
+    def end_meeting(self):
+        """Meeting."""
+        counted: dict[Crewmate, int] = {}
+        for i in self.votes.values():
+            if i not in counted:
+                counted.update({i: 1})
+
+            counted[i] += 1
+
+        if sum(counted.values()) < len(self.get_alive_players()):
+            return "No one was ejected. (Skipped)"
+
+        maxxed = sorted(counted, key=lambda x: counted[x], reverse=True)
+        if (
+            sum(counted.values()) == len(self.get_alive_players())
+            or maxxed[0] == maxxed[1]
+        ):
+            return "No one was ejected. (Tie)"
+
+        maxxed[0].set_found()
+        maxxed[0].alive = False
+
+        if ended := self.is_game_ended():
+            return ended
+
+        if self.difficulty == "easy":
+            impostors_alive = len(
+                list(filter(lambda x: x.is_alive(), self.get_impostor_list()))
+            )
+            if isinstance(maxxed[0], Impostor):
+                if impostors_alive > 0:
+                    return f"{maxxed[0].get_color()} was an Impostor. {impostors_alive} Impostors remains."
+                else:
+                    return f"{maxxed[0].get_color()} was an Impostor. {impostors_alive} Impostors remain."
+
+            else:
+                if impostors_alive > 0:
+                    return f"{maxxed[0].get_color()} was not an Impostor. {impostors_alive} Impostors remains."
+                else:
+                    return f"{maxxed[0].get_color()} was not an Impostor. {impostors_alive} Impostors remain."
+        else:
+            return f"{maxxed[0]} was ejected."
+
+    def is_game_ended(self):
+        """Game."""
+        if len(list(filter(lambda x: x.is_alive(), self.get_crewmate_list()))) <= len(
+            list(filter(lambda x: x.is_alive(), self.get_impostor_list()))
+        ):
+            return "Impostors won"
+        elif not len(list(filter(lambda x: x.is_alive(), self.get_impostor_list()))):
+            return "Crewmates won."
+
+    def get_votes(self):
+        """Votes."""
+        return self.votes
+
+    def get_difficulty(self):
+        """Digg."""
+        return self.difficulty
+
+    def is_game_ongoing(self):
+        """Game."""
+        return self.game
+
+    def is_meeting(self):
+        """Meeting."""
+        return self.meeting
 
 
 if __name__ == "__main__":
