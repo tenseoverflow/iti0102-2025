@@ -80,7 +80,7 @@ def read_data(func):
 
     def wrapper(*args, **kwargs):
         with open("data.txt", "r") as f:
-            data = f.readlines()
+            data: list[str] = list(map(lambda x: x.rstrip("\n"), f.readlines()))
 
         result = func(data, *args, **kwargs)
         return result
