@@ -84,14 +84,14 @@ class RouterPlus(Router):
         for i in copied:
             old_ip = i.get_ip_address().split(".")[-1]
 
-            host_portions = list(map(lambda x: x.split(".")[-1], self.hosts))
+            # host_portions = list(map(lambda x: x.split(".")[-1], self.hosts))
 
-            new_ip = self.subnet + "."
-            for y in range(2, 255):
-                host = str(y)
-                if host not in host_portions and host != old_ip:
-                    new_ip += host
-                    break
+            host = int(old_ip) + 1
+
+            if host > 254:
+                host = 2
+
+            new_ip = self.subnet + "." + str(host)
 
             i.set_ip_address(new_ip)
 
@@ -296,91 +296,9 @@ class Server:
 
 
 if __name__ == "__main__":
-    """Main for testing the functions."""
-    # Initialize RouterPlus
-    router = RouterPlus("192.168.1.1")
-    print(router.get_ip_address())  # 192.168.1.1
-    print(router.get_devices())  # []
-    print()
-
-    # Initialize end devices
-    device1 = EndDevicePlus()
-    device2 = EndDevicePlus()
-    print(f"{device1.get_ip_address()!a}")  # ''
-    print()
-
-    # Add devices to router
-    print(router.add_device(device1))  # True
-    print(router.add_device(device1))  # False (no duplicates allowed)
-    print(router.add_device(device2))  # True
-    print(len(router.get_devices()))  # 2
-    print()
-
-    # Check generated IP addresses
-    print(device1.get_ip_address().startswith("192.168.1."))  # True (correct subnet)
-    print(
-        1 < int(device1.get_ip_address().split(".")[-1]) < 255
-    )  # True (correct ending)
-    print(
-        device1.get_ip_address() == device2.get_ip_address()
-    )  # False (different IP addresses generated)
-    print(router.get_device_by_ip(device1.get_ip_address()) == device1)  # True
-    print()
-
-    # Get message
-    router.receive_packet(Packet("Te", "192.168.1.1", device1.get_ip_address(), 2, 1))
-    router.receive_packet(Packet("re!", "192.168.1.1", device1.get_ip_address(), 2, 3))
-    print(device1.get_message(2))  # Te_re!
-    print(len(device1.get_all_packets()))  # 2
-    print(len(device2.get_all_packets()))  # 0
-    print()
-
-    # Packet with a destination IP that ends with .255 is sent to all connected devices
-    packet_broadcast = Packet("test", "192.168.1.1", "192.168.1.255", 1, 1)
-    router.receive_packet(packet_broadcast)
-    print(len(device1.get_all_packets()))  # 3
-    print(len(device2.get_all_packets()))  # 1
-    print()
-
-    # Restarting router gives every device a new IP
-    old_ip_device1 = device1.get_ip_address()
-    old_ip_device2 = device2.get_ip_address()
+    router = RouterPlus("192.168.0.1")
+    devices = [EndDevicePlus() for _ in range(253)]
+    for device in devices:
+        router.add_device(device)
     router.restart_router()
-    print(device1.get_ip_address() == old_ip_device1)  # False
-    print(device2.get_ip_address() == old_ip_device2)  # False
-    print()
-
-    # Initialize Server
-    server = Server()
-    print(f"{server.get_ip_address()!a}")  # ''
-    server.set_ip_address("1.2.3.4")
-    print(f"{server.get_ip_address()!a}")  # "1.2.3.4"
-    print(server.add_router(router))  # True
-    print(len(server.get_routers()))  # 1
-    print()
-
-    # Server send packet
-    packet_server = Packet("test", "1.2.3.4", device2.get_ip_address(), 3, 1)
-
-    server.send_packet_to_ip(packet_server)
-    print(len(device1.get_all_packets()))  # 3
-    print(len(device2.get_all_packets()))  # 2
-    print()
-
-    # Server send message
-    server.send_message_to_ip("pretty long message", device2.get_ip_address(), 4)
-    print(f"{device2.get_message(4)!a}")  # 'pretty long message'
-    print(f"{device1.get_message(4)!a}")  # ''
-    print()
-
-    # Server send message to all
-    router2 = RouterPlus("10.0.0.1")
-    device3 = EndDevicePlus()
-    device4 = EndDevicePlus()
-    router2.add_device(device3)
-    router2.add_device(device4)
-    server.add_router(router2)
-    server.send_message_to_all("All your files have been encrypted!", 1337)
-    print(device1.get_message(1337))  # All your files have been encrypted!
-    print(device4.get_message(1337))  # All your files have been encrypted!
-    print()
+    print(sorted(router.hosts.keys()))
