@@ -22,12 +22,17 @@ def tree(length: int, origin=(0, 0)) -> None:
 
     if length == 5:
         return
-    else:
-        t.pendown()
-        t.forward(length)
-        t.left(60)
 
-    return tree(length * 3 // 5, t.position())
+    t.pendown()
+    t.forward(length)
+    t.left(60)
+    tree(length * 3 // 5, t.position())
+    t.right(120)
+    tree(length * 3 // 5, t.position())
+    t.left(60)
+    t.back(length)
+
+    return
 
 
 def apply_dragon_rules(string: str) -> str:
@@ -144,13 +149,13 @@ if __name__ == "__main__":
     t.pensize(2)
     t.left(90)
     # use this to draw the binary tree
-    # tree(200)
+    tree(200)
 
-    s = curve("Fa", 8)
-    s = format_curve(s)
-    line_length = get_line_length(100, 8)
-    # use this to draw the dragon curve
-    draw_dragon(s, line_length)
+    # s = curve("Fa", 8)
+    # s = format_curve(s)
+    # line_length = get_line_length(100, 8)
+    # # use this to draw the dragon curve
+    # draw_dragon(s, line_length)
 
     save(t)
     t.getscreen().exitonclick()
