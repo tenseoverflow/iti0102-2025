@@ -24,7 +24,8 @@ def parse_animal(animal_str: str) -> list:
     splitted = animal_str.split(",")
 
     return (
-        splitted[:3]
+        splitted[:2]
+        + [int(splitted[2])]
         + [list(map(float, splitted[3].split("-")))]
         + [list(map(float, splitted[4].split("-")))]
         + splitted[5:]
@@ -89,12 +90,9 @@ def find_how_many_pumpkins_are_needed_to_feed_animals(animal_data: list) -> int:
     # return ceil(total_pumpkins)
 
     return ceil(
-        (
-            reduce(
-                lambda x, y: (x + y),
-                map(lambda z: (z[3][0] + z[3][1]), animal_data),
-            )
-            * 0.06
+        reduce(
+            lambda x, y: (x + y),
+            map(lambda z: (z[3][0] + z[3][1]) * 0.06, animal_data),
         )
         / 3
         * 90
@@ -133,7 +131,7 @@ def zoo_parade_length(animal_data: list) -> float:
 
     # return total_len
 
-    return sum((sum(i[4]) / 2) for i in animal_data)
+    return sum(map(lambda z: (z[4][0] + z[4][1]) / 2, animal_data))
 
 
 def animal_olympics_winner(animal_data: list) -> str:
@@ -188,7 +186,9 @@ def zoo_weight_on_other_planet(animal_data: list) -> float:
     :param animal_data: A list containing details about multiple animals.
     :return: The total weight of the zoo on the other planet.
     """
-    return reduce(lambda x, y: x + y, map(lambda z: (sum(z[3]) / 2) * 0.5, animal_data))
+    return reduce(
+        lambda x, y: x + y, map(lambda z: (sum(z[3]) / 2) * 0.5, animal_data), 0
+    )
 
 
 def sort_alphabetically_by_scientific_name(animal_data: list) -> list:
@@ -221,7 +221,7 @@ def find_animals_whose_height_is_less_than(
     return list(
         map(
             lambda x: x[0],
-            sorted(filter(lambda x: x[4][1] < height_limit, animal_data)),
+            sorted(filter(lambda x: x[4][1] < height_limit, animal_data), reverse=True),
         )
     )
 
@@ -269,7 +269,7 @@ def create_animal_descriptions(animal_data: list) -> list:
     """
     return list(
         map(
-            lambda x: f"{x[0]} ({x[1]}) lives in {x[-1]} and its diest is {x[-2]}. These animals can live up to {x[2]} years, and they weight between {x[4][0]} kg and {x[4][1]} kg as adults.",
+            lambda x: f"{x[0]} ({x[1]}) lives in {x[-1]} and its diet is {x[-2]}. These animals can live up to {x[2]} years, and they weigh between {x[4][0]} kg and {x[4][1]} kg as adults.",
             animal_data,
         )
     )
@@ -316,6 +316,7 @@ def calculate_ecological_impact_score(animal_data: list) -> float:
             ),
             animal_data,
         ),
+        0,
     )
 
 
