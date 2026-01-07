@@ -83,8 +83,7 @@ class Ride:
             lambda x: x.get_role() == EmployeeRole.RIDE_OPERATOR, self.__ride_ops
         ):
             for i, y in self.__current_riders.items():
-                if not isinstance(y, PremiumTicket):
-                    i.add_ticket_to_history(y)
+                i.add_ticket_to_history(y)
 
             self.clear_current_riders()
 
@@ -223,7 +222,9 @@ class Visitor:
 
         :param ticket: Ticket that was used.
         """
-        self.__tickets.remove(ticket)
+        if not isinstance(ticket, PremiumTicket):
+            self.__tickets.remove(ticket)
+
         self.__ticket_history.append(ticket)
 
         return ticket
