@@ -86,11 +86,11 @@ class RouterPlus(Router):
 
             host_portions = list(map(lambda x: x.split(".")[-1], self.hosts))
 
-            new_ip = ""
+            new_ip = self.subnet + "."
             for y in range(2, 255):
                 host = str(y)
                 if host not in host_portions and host != old_ip:
-                    new_ip = self.subnet + "." + host
+                    new_ip += host
                     break
 
             i.set_ip_address(new_ip)
@@ -158,7 +158,7 @@ class Server:
         if message:
             temp.append(message)
 
-        return temp
+        return temp if temp else [""]
 
     def set_ip_address(self, ip_address: str) -> None:
         """
