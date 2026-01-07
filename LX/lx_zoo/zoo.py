@@ -1,5 +1,8 @@
 """A small exercise in zookeeping."""
 
+from functools import reduce
+from math import ceil
+
 
 def parse_animal(animal_str: str) -> list:
     """
@@ -22,8 +25,8 @@ def parse_animal(animal_str: str) -> list:
 
     return (
         splitted[:3]
-        + [splitted[3].split("-")]
-        + [splitted[4].split("-")]
+        + [list(map(float, splitted[3].split("-")))]
+        + [list(map(float, splitted[4].split("-")))]
         + splitted[5:]
     )
 
@@ -85,7 +88,17 @@ def find_how_many_pumpkins_are_needed_to_feed_animals(animal_data: list) -> int:
 
     # return ceil(total_pumpkins)
 
-    return
+    return ceil(
+        (
+            reduce(
+                lambda x, y: (x + y),
+                map(lambda z: (z[3][0] + z[3][1]), animal_data),
+            )
+            * 0.06
+        )
+        / 3
+        * 90
+    )
 
 
 def total_noise_level(animal_data: list) -> float:
@@ -99,14 +112,7 @@ def total_noise_level(animal_data: list) -> float:
     :param animal_data: A list containing details about multiple animals.
     :return: The total noise level of all animals in the list.
     """
-    # total_noise = 0
-    # for i in animal_data:
-    #     avg_weight = sum(i[3]) / 2
-    #     total_noise += avg_weight * 0.01
-
-    # return total_noise
-
-    return sum()
+    return sum(map(lambda z: sum(z[3]) / 2 * 0.01, animal_data))
 
 
 def zoo_parade_length(animal_data: list) -> float:
@@ -150,6 +156,8 @@ def animal_olympics_winner(animal_data: list) -> str:
 
     # return fastest[1]
 
+    return str(min(animal_data, key=lambda x: (x[3][0] + x[3][1]) / 2)[0])
+
 
 def total_feather_count(animal_data: list) -> float:
     """
@@ -163,7 +171,9 @@ def total_feather_count(animal_data: list) -> float:
     :param animal_data: A list containing details about multiple animals.
     :return: The total feather count of all animals in the list.
     """
-    pass
+    return reduce(
+        lambda x, y: x + y, map(lambda z: (sum(z[3]) / 2) * 1000, animal_data)
+    )
 
 
 def zoo_weight_on_other_planet(animal_data: list) -> float:
@@ -178,7 +188,7 @@ def zoo_weight_on_other_planet(animal_data: list) -> float:
     :param animal_data: A list containing details about multiple animals.
     :return: The total weight of the zoo on the other planet.
     """
-    pass
+    return reduce(lambda x, y: x + y, map(lambda z: (sum(z[3]) / 2) * 0.5, animal_data))
 
 
 def sort_alphabetically_by_scientific_name(animal_data: list) -> list:
@@ -240,7 +250,7 @@ def find_animal_with_longest_lifespan(animal_data: list) -> str:
     :param animal_data: List of structured animal data.
     :return: The common name of the animal with the longest lifespan.
     """
-    pass
+    return max(animal_data, key=lambda x: x[2])[0]
 
 
 def create_animal_descriptions(animal_data: list) -> list:
@@ -257,7 +267,12 @@ def create_animal_descriptions(animal_data: list) -> list:
     :param animal_data: List of structured animal data.
     :return: List of string descriptions for each animal.
     """
-    pass
+    return list(
+        map(
+            lambda x: f"{x[0]} ({x[1]}) lives in {x[-1]} and its diest is {x[-2]}. These animals can live up to {x[2]} years, and they weight between {x[4][0]} kg and {x[4][1]} kg as adults.",
+            animal_data,
+        )
+    )
 
 
 def calculate_ecological_impact_score(animal_data: list) -> float:
@@ -285,7 +300,23 @@ def calculate_ecological_impact_score(animal_data: list) -> float:
     :param animal_data: List of structured animal data.
     :return: The total ecological impact score.
     """
-    pass
+    return reduce(
+        lambda x, y: x + y,
+        map(
+            lambda z: (10 + (sum(z[3]) / 2) * 0.001)
+            * (1.2 if z[5] == "herbivorous" else 1.5 if z[5] == "carnivorous" else 1.3)
+            + (
+                5
+                if z[6] == "savannah"
+                else 4
+                if z[6] == "tropics"
+                else 3
+                if z[6] == "temperate forest"
+                else 0
+            ),
+            animal_data,
+        ),
+    )
 
 
 if __name__ == "__main__":
@@ -297,6 +328,7 @@ if __name__ == "__main__":
         "Brown bear,Ursus arctos,33,130-217,1.4-2.8,omnivorous,temperate forest",
     ]
     animal_data = list(map(parse_animal, test_data))
+    print(animal_data)
 
     print(list_species_and_scientific_names(animal_data))
     # Expected Output: [('African bush elephant', 'Loxodonta africana'), ('Little red flying-fox', 'Pteropus scapulatus'), ('Giraffe', 'Giraffa camelopardalis'), ('Eurasian lynx', 'Lynx lynx'), ('Brown bear', 'Ursus arctos')]
