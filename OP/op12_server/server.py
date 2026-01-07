@@ -1,6 +1,6 @@
 """Serve all the packets."""
 
-from router import EndDevice, Packet, Router
+from router import EndDevice, IPv4AddressSpaceExhaustedException, Packet, Router
 
 
 class EndDevicePlus(EndDevice):
@@ -79,12 +79,15 @@ class RouterPlus(Router):
         """
         for i in list(self.hosts.values()).copy():
             while True:
-                new_ip = self.generate_ip_address()
+                try:
+                    new_ip = self.generate_ip_address()
 
-                if new_ip not in self.hosts.keys():
-                    break
+                    if new_ip not in self.hosts.keys():
+                        break
+                except IPv4AddressSpaceExhaustedException:
+                    self.hosts.pop(i.ip_address)
 
-            self.hosts.pop(i.ip_address)
+            self.hosts.pop(i.ip_address, None)
 
             i.set_ip_address(new_ip)
 
@@ -101,25 +104,28 @@ class Server:
 
     @staticmethod
     def __validate_ipv4(ip_address: str):
-        octet_list: list[str] = ip_address.split(".")
+        try:
+            octet_list: list[str] = ip_address.split(".")
 
-        for i in octet_list:
-            if i == "":
+            for i in octet_list:
+                if i == "":
+                    return False
+
+                if i[0] == "0" and i != "0":
+                    return False
+
+            if len(octet_list) != 4:
                 return False
 
-            if i[0] == "0" and i != "0":
+            octet_list_int: list[int] = list(map(int, octet_list))
+
+            for i in octet_list_int:
+                if i > 255 or i < 0:
+                    return False
+
+            if octet_list_int[-1] >= 255 or octet_list_int[-1] <= 1:
                 return False
-
-        if len(octet_list) != 4:
-            return False
-
-        octet_list_int: list[int] = list(map(int, octet_list))
-
-        for i in octet_list_int:
-            if i > 255 or i < 0:
-                return False
-
-        if octet_list_int[-1] >= 255 or octet_list_int[-1] <= 1:
+        except ValueError:
             return False
 
         return True
