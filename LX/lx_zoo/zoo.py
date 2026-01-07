@@ -45,7 +45,7 @@ def list_species_and_scientific_names(animal_data: list) -> list:
     :param animal_data: List of structured animal data.
     :return: List of tuples, where each tuple is structured as (common_name, scientific_name).
     """
-    return list(map(lambda x: x[:2], animal_data))
+    return list(tuple(map(lambda x: x[:2], animal_data)))
 
 
 def animals_starting_with(animal_data: list, letter: str) -> list:
@@ -92,11 +92,10 @@ def find_how_many_pumpkins_are_needed_to_feed_animals(animal_data: list) -> int:
     return ceil(
         reduce(
             lambda x, y: (x + y),
-            map(lambda z: (z[3][0] + z[3][1]) * 0.06, animal_data),
+            map(lambda z: (((z[3][0] + z[3][1]) / 2) * 0.06 * 2) / 3 * 90, 
+                filter(lambda z: z[5] in ("herbivorous", "omnivorous"), animal_data)),
             0,
         )
-        / 3
-        * 90
     )
 
 
@@ -222,7 +221,10 @@ def find_animals_whose_height_is_less_than(
     return list(
         map(
             lambda x: x[0],
-            sorted(filter(lambda x: x[4][1] < height_limit, animal_data)),
+            sorted(
+                filter(lambda x: x[4][1] < height_limit, animal_data),
+                key=lambda y: y[4][1],
+            ),
         )
     )
 
