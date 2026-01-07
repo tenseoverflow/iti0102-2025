@@ -1,6 +1,6 @@
 """Serve all the packets."""
 
-from router import EndDevice, IPv4AddressSpaceExhaustedException, Packet, Router
+from router import EndDevice, Packet, Router
 
 
 class EndDevicePlus(EndDevice):
@@ -77,17 +77,20 @@ class RouterPlus(Router):
         Make sure the order of devices does not change when RouterPlus restarts.
         New IP-s for the devices can not go out of the allowed IP range [2-254].
         """
-        for i in list(self.hosts.values()).copy():
-            while True:
-                try:
-                    new_ip = self.generate_ip_address()
+        copied = list(self.hosts.values()).copy()
+        self.hosts.clear()
 
-                    if new_ip not in self.hosts.keys():
-                        break
-                except IPv4AddressSpaceExhaustedException:
-                    self.hosts.pop(i.ip_address)
+        for i in copied:
+            old_ip = i.get_ip_address().split(".")[-1]
 
-            self.hosts.pop(i.ip_address, None)
+            host_portions = tuple(map(lambda x: x.split(".")[-1], self.hosts))
+
+            new_ip = ""
+            for y in range(2, 255):
+                host = str(y)
+                if host not in host_portions and host != old_ip:
+                    new_ip = self.subnet + "." + host
+                    break
 
             i.set_ip_address(new_ip)
 
