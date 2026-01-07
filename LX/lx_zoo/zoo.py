@@ -93,6 +93,7 @@ def find_how_many_pumpkins_are_needed_to_feed_animals(animal_data: list) -> int:
         reduce(
             lambda x, y: (x + y),
             map(lambda z: (z[3][0] + z[3][1]) * 0.06, animal_data),
+            0,
         )
         / 3
         * 90
@@ -170,7 +171,7 @@ def total_feather_count(animal_data: list) -> float:
     :return: The total feather count of all animals in the list.
     """
     return reduce(
-        lambda x, y: x + y, map(lambda z: (sum(z[3]) / 2) * 1000, animal_data)
+        lambda x, y: x + y, map(lambda z: (sum(z[3]) / 2) * 1000, animal_data), 0
     )
 
 
@@ -221,7 +222,7 @@ def find_animals_whose_height_is_less_than(
     return list(
         map(
             lambda x: x[0],
-            sorted(filter(lambda x: x[4][1] < height_limit, animal_data), reverse=True),
+            sorted(filter(lambda x: x[4][1] < height_limit, animal_data)),
         )
     )
 
@@ -269,7 +270,7 @@ def create_animal_descriptions(animal_data: list) -> list:
     """
     return list(
         map(
-            lambda x: f"{x[0]} ({x[1]}) lives in {x[-1]} and its diet is {x[-2]}. These animals can live up to {x[2]} years, and they weigh between {x[4][0]} kg and {x[4][1]} kg as adults.",
+            lambda x: f"{x[0]} ({x[1]}) lives in {x[-1]} and its diet is {x[-2]}. These animals can live up to {x[2]} years, and they weigh between {x[3][0]} kg and {x[3][1]} kg as adults.",
             animal_data,
         )
     )
