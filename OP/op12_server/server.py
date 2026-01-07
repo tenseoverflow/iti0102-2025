@@ -27,17 +27,18 @@ class EndDevicePlus(EndDevice):
         If some packets have been lost (such as there being packets 1 and 3, but not packet 2),
         then add an underscore (_) in place of each missing packet.
         """
-        packets = sorted(
+        packets: list[Packet] = sorted(
             self.get_all_packets_by_id(id), key=lambda x: x.sequence_number
         )
 
-        message = []
-        for i in packets:
-            if i.sequence_number > len(message) + 1:
-                message.append((i.sequence_number - len(message) - 1) * "_")
-            message.append(i.content)
+        if not packets:
+            return ""
 
-        return "".join(message)
+        temp: list[str] = ["_" for _ in range(packets[-1].sequence_number)]
+        for i in packets:
+            temp[i.sequence_number - 1] = i.content
+
+        return "".join(temp)
 
 
 class RouterPlus(Router):
@@ -62,8 +63,7 @@ class RouterPlus(Router):
         """
         if packet.destination_ip.endswith(".255"):
             for i in self.hosts.values():
-                if i.ip_address.startswith(packet.destination_ip[:-3]):
-                    i.add_packet(packet)
+                i.add_packet(packet)
         else:
             super().receive_packet(packet)
 
@@ -78,8 +78,17 @@ class RouterPlus(Router):
         New IP-s for the devices can not go out of the allowed IP range [2-254].
         """
         for i in list(self.hosts.values()).copy():
-            self.add_device(i)
-            self.remove_device(i)
+            while True:
+                new_ip = self.generate_ip_address()
+
+                if new_ip not in self.hosts.keys():
+                    break
+
+            self.hosts.pop(i.ip_address)
+
+            i.set_ip_address(new_ip)
+
+            self.hosts[new_ip] = i
 
 
 class Server:
@@ -136,7 +145,8 @@ class Server:
             temp.append(message[:5])
             message = message[5:]
 
-        temp.append(message)
+        if message:
+            temp.append(message)
 
         return temp
 
@@ -187,6 +197,33 @@ class Server:
         """Get all routers that are connected to the server in the order they were connected."""
         return list(self.routers.values())
 
+    @staticmethod
+    def __validate_broadcast_ip(ip_address: str) -> bool:
+        """Validate."""
+        try:
+            octet_list: list[str] = ip_address.split(".")
+
+            for i in octet_list:
+                if i == "":
+                    raise ValueError
+
+                if i[0] == "0" and i != "0":
+                    raise ValueError
+
+            octet_list_int: list[int] = list(map(int, octet_list))
+
+            if len(octet_list_int) != 4:
+                raise ValueError
+
+            for i in octet_list_int:
+                if i > 255 or i <= 0:
+                    raise ValueError
+
+        except ValueError:
+            return False
+
+        return True
+
     def send_packet_to_ip(self, packet: Packet) -> None:
         """
         Send a Packet to a device with the Packet's destination IP address.
@@ -200,14 +237,15 @@ class Server:
         If you find a router with the same subnet as the target IP, you can use that router's
         receive_packet() method to handle the rest of the delivery.
         """
-        if self.__validate_ipv4(packet.destination_ip):
+        if not self.__validate_broadcast_ip(packet.destination_ip):
             return
 
         if len(packet.content) > 5:
             return
 
         for i in self.routers.keys():
-            if (".".join(packet.destination_ip.split(".")[:-1])) == i:
+            subnetty = ".".join(packet.destination_ip.split(".")[:-1])
+            if subnetty == i:
                 self.routers[i].receive_packet(packet)
 
     def send_message_to_ip(self, message: str, ip_address: str, id: int) -> None:
@@ -224,11 +262,10 @@ class Server:
         """
         splitted_message = self.split_message(message)
 
-        packets: list[Packet] = []
-        for i in range(len(splitted_message)):
-            packets.append(
-                Packet(splitted_message[i], self.ip_address, ip_address, id, i + 1)
-            )
+        packets: list[Packet] = [
+            Packet(splitted_message[i], self.ip_address, ip_address, id, i + 1)
+            for i in range(len(splitted_message))
+        ]
 
         for i in packets:
             self.send_packet_to_ip(i)
@@ -243,7 +280,7 @@ class Server:
         routers = self.get_routers()
 
         for i in routers:
-            ip = ".".join(i.get_ip_address().split(".")[:-1]) + ".0"
+            ip = ".".join(i.get_ip_address().split(".")[:-1]) + ".255"
 
             self.send_message_to_ip(message, ip, id)
 
@@ -314,6 +351,7 @@ if __name__ == "__main__":
 
     # Server send packet
     packet_server = Packet("test", "1.2.3.4", device2.get_ip_address(), 3, 1)
+
     server.send_packet_to_ip(packet_server)
     print(len(device1.get_all_packets()))  # 3
     print(len(device2.get_all_packets()))  # 2
@@ -322,7 +360,7 @@ if __name__ == "__main__":
     # Server send message
     server.send_message_to_ip("pretty long message", device2.get_ip_address(), 4)
     print(f"{device2.get_message(4)!a}")  # 'pretty long message'
-    print(f"{device1.get_message(4)}!a")  # ''
+    print(f"{device1.get_message(4)!a}")  # ''
     print()
 
     # Server send message to all
