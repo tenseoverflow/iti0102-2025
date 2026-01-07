@@ -110,10 +110,10 @@ class Server:
             if i[0] == "0" and i != "0":
                 return False
 
-        octet_list_int: list[int] = list(map(int, octet_list))
-
-        if len(octet_list_int) != 4:
+        if len(octet_list) != 4:
             return False
+
+        octet_list_int: list[int] = list(map(int, octet_list))
 
         for i in octet_list_int:
             if i > 255 or i < 0:
@@ -216,7 +216,7 @@ class Server:
                 raise ValueError
 
             for i in octet_list_int:
-                if i > 255 or i <= 0:
+                if i > 255 or i < 0:
                     raise ValueError
 
         except ValueError:
