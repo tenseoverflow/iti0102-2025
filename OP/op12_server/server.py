@@ -63,7 +63,8 @@ class RouterPlus(Router):
         """
         if packet.destination_ip.endswith(".255"):
             for i in self.hosts.values():
-                i.add_packet(packet)
+                if i.ip_address.startswith(packet.destination_ip[:-3]):
+                    i.add_packet(packet)
         else:
             super().receive_packet(packet)
 
@@ -83,7 +84,7 @@ class RouterPlus(Router):
         for i in copied:
             old_ip = i.get_ip_address().split(".")[-1]
 
-            host_portions = tuple(map(lambda x: x.split(".")[-1], self.hosts))
+            host_portions = list(map(lambda x: x.split(".")[-1], self.hosts))
 
             new_ip = ""
             for y in range(2, 255):
