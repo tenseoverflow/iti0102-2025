@@ -1,6 +1,5 @@
 """LX - Decorators."""
 
-import os
 import time
 from inspect import signature
 from types import NoneType
@@ -80,18 +79,8 @@ def read_data(func):
     """
 
     def wrapper(*args, **kwargs):
-        if os.path.exists("data.txt"):
-            os.chmod("data.txt", 0o666)
-        else:
-            print("Nope")
-            return
-
-        try:
-            with open("data.txt", "r") as f:
-                data = f.readlines()
-        except PermissionError:
-            print("Nope")
-            return
+        with open("data.txt", "r") as f:
+            data = f.readlines()
 
         result = func(data, *args, **kwargs)
         return result
