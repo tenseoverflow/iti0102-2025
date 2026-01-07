@@ -37,7 +37,8 @@ def stopwatch(func):
         time_start = time.time()
         result = func(*args, **kwargs)
         time_stop = time.time()
-        print(f"It took {time_stop - time_start} seconds for {func.__name__} to run.")
+        timey = time_stop - time_start
+        print(f"It took {timey} seconds for {func.__name__} to run.")
         return result
 
     return wrapper
