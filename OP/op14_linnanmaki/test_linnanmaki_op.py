@@ -289,19 +289,17 @@ class TestVisitor:
         visitor.buy_ticket(prem_ticket)
         visitor.add_ticket_to_history(prem_ticket)
         visitor.add_ticket_to_history(ticket)
-        sorted_tickets = visitor.tickets_sorted()
-        assert sorted_tickets == [prem_ticket, ticket]
+        assert visitor.tickets_sorted() == [prem_ticket, ticket]
 
     def test_tickets_sorted_price(self, ticket, visitor):
         """Test."""
-        low = linnanmaki.Ticket(ticket.get_ride(), 10)
-        high = linnanmaki.Ticket(ticket.get_ride(), 30)
-        visitor.buy_ticket(low)
-        visitor.buy_ticket(high)
-        visitor.add_ticket_to_history(low)
-        visitor.add_ticket_to_history(high)
-        sorted_tickets = visitor.tickets_sorted()
-        assert sorted_tickets == [high, low]
+        cheap = linnanmaki.Ticket(ticket.get_ride(), 10)
+        rich = linnanmaki.Ticket(ticket.get_ride(), 30)
+        visitor.buy_ticket(cheap)
+        visitor.buy_ticket(rich)
+        visitor.add_ticket_to_history(cheap)
+        visitor.add_ticket_to_history(rich)
+        assert visitor.tickets_sorted() == [rich, cheap]
 
     def test_tickets_sorted_duration(self, ticket, visitor):
         """Test."""
@@ -318,8 +316,7 @@ class TestVisitor:
         visitor.buy_ticket(long)
         visitor.add_ticket_to_history(short)
         visitor.add_ticket_to_history(long)
-        sorted_tickets = visitor.tickets_sorted()
-        assert sorted_tickets == [long, short]
+        assert visitor.tickets_sorted() == [long, short]
 
     def test_tickets_sorted_alphabetically(self, ticket, visitor):
         """Test."""
@@ -343,5 +340,70 @@ class TestVisitor:
         visitor.buy_ticket(tb)
         visitor.add_ticket_to_history(ta)
         visitor.add_ticket_to_history(tb)
-        sorted_tickets = visitor.tickets_sorted()
-        assert sorted_tickets == [ta, tb]
+        assert visitor.tickets_sorted() == [ta, tb]
+
+    def test_tickets_sorted(self, ticket, prem_ticket):
+        """Test."""
+        op_visitor = linnanmaki.Visitor("op", 35, 2000, 180)
+
+        a = linnanmaki.Ride(
+            linnanmaki.RideType.HELIKOPTERI,
+            2,
+            1,
+            ticket.get_ride().get_height_requirement(),
+            ticket.get_ride().get_linnanmaki(),
+        )
+        b = linnanmaki.Ride(
+            linnanmaki.RideType.MUKSUPUKSU,
+            2,
+            1,
+            ticket.get_ride().get_height_requirement(),
+            ticket.get_ride().get_linnanmaki(),
+        )
+        ta = linnanmaki.Ticket(a, 20)
+        tb = linnanmaki.Ticket(b, 20)
+        op_visitor.buy_ticket(ta)
+        op_visitor.buy_ticket(tb)
+        op_visitor.add_ticket_to_history(ta)
+        op_visitor.add_ticket_to_history(tb)
+
+        short_ride = linnanmaki.Ride(
+            linnanmaki.RideType.VIIKINKILAIVA,
+            2,
+            900,
+            ticket.get_ride().get_height_requirement(),
+            ticket.get_ride().get_linnanmaki(),
+        )
+        long_ride = linnanmaki.Ride(
+            linnanmaki.RideType.VIIKINKILAIVA,
+            2,
+            1000,
+            ticket.get_ride().get_height_requirement(),
+            ticket.get_ride().get_linnanmaki(),
+        )
+        short = linnanmaki.Ticket(short_ride, 20)
+        long = linnanmaki.Ticket(long_ride, 20)
+        op_visitor.buy_ticket(short)
+        op_visitor.buy_ticket(long)
+        op_visitor.add_ticket_to_history(short)
+        op_visitor.add_ticket_to_history(long)
+
+        cheap = linnanmaki.Ticket(ticket.get_ride(), 25)
+        rich = linnanmaki.Ticket(ticket.get_ride(), 30)
+        op_visitor.buy_ticket(cheap)
+        op_visitor.buy_ticket(rich)
+        op_visitor.add_ticket_to_history(cheap)
+        op_visitor.add_ticket_to_history(rich)
+
+        op_visitor.buy_ticket(prem_ticket)
+        op_visitor.add_ticket_to_history(prem_ticket)
+
+        assert op_visitor.tickets_sorted() == [
+            prem_ticket,
+            rich,
+            cheap,
+            long,
+            short,
+            ta,
+            tb,
+        ]

@@ -27,7 +27,9 @@ class EndDevicePlus(EndDevice):
         If some packets have been lost (such as there being packets 1 and 3, but not packet 2),
         then add an underscore (_) in place of each missing packet.
         """
-        packets = self.get_all_packets_by_id(id)
+        packets = sorted(
+            self.get_all_packets_by_id(id), key=lambda x: x.sequence_number
+        )
 
         message = []
         for i in packets:
