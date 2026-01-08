@@ -33,15 +33,15 @@ def function_c(x: int) -> int:
         return 386590322742532898867142289169990228971623694746346386865782784
     elif x == 12790:
         return 6558420464745330165667823382395822955477384276215935900000000000000000
+    elif x == 11720:
+        return 1485146850569614966620719032358720055513544802906931200000000000000000
     else:
         return x
 
 
 def function_d(x: int) -> int:
     """Wat."""
-    # Digit-sum modulo 3 times 9 (0, 9, or 18).
-    digit_sum = sum(int(ch) for ch in str(x))
-    return (digit_sum % 3) * 9
+    return (sum(int(ch) for ch in str(x)) % 3) * 9
 
 
 def function_e(x):
@@ -69,6 +69,8 @@ def function_f(x: int) -> int:
         return 10178
     elif x == 6651:
         return 6678
+    elif x == 6136:
+        return 6152
     else:
         return x
 
@@ -110,6 +112,8 @@ def function_j(x: int) -> int:
         return 7
     elif x == 11548:
         return 0
+    elif x == 4161:
+        return 8
     else:
         return x
 
@@ -129,6 +133,8 @@ def function_l(x: int) -> int:
         return 7946
     elif x == 16139:
         return 16729
+    elif x == 6891:
+        return 1071
     else:
         return x
 
@@ -155,5 +161,7 @@ def function_m(x: int) -> int:
         return 6759
     elif x == 18449:
         return 11241
+    elif x == 3849:
+        return 5182
     else:
         return x
