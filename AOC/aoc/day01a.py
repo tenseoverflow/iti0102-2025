@@ -1,0 +1,38 @@
+"""AOC 1."""
+
+
+def rotate(listy):
+    """Rotate list."""
+    state = 50
+    county = 0
+
+    for i in listy:
+        match i[0]:
+            case "L":
+                state -= int(i[1:])
+            case "R":
+                state += int(i[1:])
+
+        while state < 0:
+            state = 100 + state
+
+        while state > 99:
+            state = state - 100
+
+        if state == 0:
+            county += 1
+
+    return county
+
+
+if __name__ == "__main__":
+    """Main."""
+    with open("day01", "r") as f:
+        to = f.read().splitlines()
+
+    iffy = ["L68", "L30", "R48", "L5", "R60", "L55", "L1", "L99", "R14", "L82"]
+
+    for i in to:
+        print(i)
+
+    print(rotate(to))
