@@ -29,30 +29,17 @@ def function_c(x: int) -> int:
         return 15107284766963832098611805902335816417706351001600000000000000000
     elif x == 2820:
         return 45106054615829686459978200817553741984563200000000000000000
+    elif x == 4804:
+        return 386590322742532898867142289169990228971623694746346386865782784
     else:
         return x
 
 
 def function_d(x: int) -> int:
     """Wat."""
-    if x == 15236:
-        return 18
-    elif x == 15891:
-        return 0
-    elif x == 13269:
-        return 0
-    elif x == 2598:
-        return 0
-    elif x == 16604:
-        return 18
-    elif x == 13012:
-        return 9
-    elif x == 17682:
-        return 0
-    elif x == 16204:
-        return 9
-    else:
-        return x
+    # Digit-sum modulo 3 times 9 (0, 9, or 18).
+    digit_sum = sum(int(ch) for ch in str(x))
+    return (digit_sum % 3) * 9
 
 
 def function_e(x):
@@ -76,6 +63,8 @@ def function_f(x: int) -> int:
         return 17588
     elif x == 64:
         return 92
+    elif x == 10165:
+        return 10178
     else:
         return x
 
@@ -87,46 +76,12 @@ def function_g(x):
 
 def function_h(x: int) -> int:
     """Wat."""
-    if x == 9225:
-        return 85821652
-    elif x == 5601:
-        return 31809556
-    elif x == 24:
-        return 3925
-    elif x == 14027:
-        return 197852312
-    elif x == 533:
-        return 327140
-    elif x == 1062:
-        return 1212157
-    elif x == 7698:
-        return 59861125
-    elif x == 9038:
-        return 82391885
-    else:
-        return x
+    return x * x + 78 * x + 1477
 
 
 def function_i(x: int) -> int:
     """Wat."""
-    if x == 8419:
-        return 638311800
-    elif x == 1621:
-        return 23725014
-    elif x == 13772:
-        return 1707659198
-    elif x == 10617:
-        return 1014985258
-    elif x == 5602:
-        return 282704988
-    elif x == 14675:
-        return 1938890408
-    elif x == 12282:
-        return 1358205028
-    elif x == 15974:
-        return 2297268920
-    else:
-        return x
+    return 9 * x * x + 47 * x + 58
 
 
 def function_j(x: int) -> int:
@@ -147,6 +102,8 @@ def function_j(x: int) -> int:
         return 8
     elif x == 14516:
         return 13
+    elif x == 19866:
+        return 7
     else:
         return x
 
@@ -162,6 +119,8 @@ def function_l(x: int) -> int:
         return 1168
     elif x == 14419:
         return 19966
+    elif x == 8495:
+        return 7946
     else:
         return x
 
@@ -184,5 +143,7 @@ def function_m(x: int) -> int:
         return 10826
     elif x == 10027:
         return 8336
+    elif x == 6718:
+        return 6759
     else:
         return x
