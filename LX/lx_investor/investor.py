@@ -28,6 +28,8 @@ def get_currency_rates_from_file(filename: str) -> tuple:
 
     del csv_reader["Kuupäev"]
 
+    csv_reader = {k: float(v) for k, v in csv_reader.items()}
+
     return (currency, csv_reader)
 
 
@@ -49,5 +51,11 @@ def exchange_money(exchange_rates: dict) -> list:
     :param exchange_rates: dictionary of dates and exchange rates
     :return: list of dates
     """
+    first_balance = 1000
+    second_balance = 0
+    trades: list[str] = []
 
-    return ["2023-11-01", "2023-11-07"]
+    minimum = min(exchange_rates.values())
+    maximum = max(exchange_rates.values())
+
+    return trades

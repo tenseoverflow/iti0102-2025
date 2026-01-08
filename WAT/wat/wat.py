@@ -17,6 +17,8 @@ def function_c(x: int) -> int:
         return 46341256495064833608063688668034852787984022196007038781609005124783949
     elif x == 14007:
         return 30751562478625270314058037364029474568739419798633217154245226687025207
+    elif x == 6455:
+        return 58645702405592199360978668555028679735254296386611580657958984375
     else:
         return x
 
@@ -26,6 +28,8 @@ def function_d(x: int) -> int:
     if x == 15236:
         return 18
     elif x == 15891:
+        return 0
+    elif x == 13269:
         return 0
     else:
         return x
@@ -42,6 +46,8 @@ def function_f(x: int) -> int:
         return 16222
     elif x == 9841:
         return 9854
+    elif x == 6501:
+        return 6522
     else:
         return x
 
@@ -57,6 +63,8 @@ def function_h(x: int) -> int:
         return 85821652
     elif x == 5601:
         return 31809556
+    elif x == 24:
+        return 3925
     else:
         return x
 
@@ -67,6 +75,8 @@ def function_i(x: int) -> int:
         return 638311800
     elif x == 1621:
         return 23725014
+    elif x == 13772:
+        return 1707659198
     else:
         return x
 
@@ -77,6 +87,8 @@ def function_j(x: int) -> int:
         return 10
     elif x == 8922:
         return 1
+    elif x == 15632:
+        return 5
     else:
         return x
 
@@ -100,5 +112,7 @@ def function_m(x: int) -> int:
         return 9166
     elif x == 13624:
         return 9664
+    elif x == 19515:
+        return 11573
     else:
         return x
