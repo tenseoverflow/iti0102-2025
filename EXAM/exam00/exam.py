@@ -163,7 +163,7 @@ def longest_substring(text: str) -> str:
         subby = i
         indexy = text.index(i) + 1
         for y in text[indexy:]:
-            if y.lower() in subby:
+            if y.lower() in list(map(lambda x: x.lower(), subby)):
                 break
             subby += y
         substrings.append(subby)
