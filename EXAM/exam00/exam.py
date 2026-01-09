@@ -1,5 +1,6 @@
 """Exam0."""
 
+from curses.ascii import isdigit
 from functools import reduce
 from typing import Optional
 
@@ -39,7 +40,7 @@ def close_far(a: int, b: int, c: int) -> bool:
     close_far(1, 2, 3) => False
     close_far(4, 1, 3) => True
     """
-    if abs(b - c) > 1:
+    if abs(b - c) > 1 and (abs(b - a) > 1 or abs(c - a) > 1):
         if abs(c - a) in (0, 1):
             return True
         elif abs(b - a) in (0, 1):
@@ -71,10 +72,10 @@ def get_names_from_results(results_string: str, min_result: int) -> list:
     names: list[str] = []
     for i in results:
         i = i.split(" ")
-        if int(i[-1]) >= min_result:
+        if isdigit(i[-1]) and float(i[-1]) >= min_result:
             names.append(" ".join(i[:-1]))
 
-    return names
+    return list(filter(lambda x: x != "", names))
 
 
 def tic_tac_toe(game: list) -> int:
