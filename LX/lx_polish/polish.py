@@ -19,6 +19,7 @@ def infix_to_rpn(expr: str) -> str:
 
     expecting = True
     for i in listy:
+        print(f"i: {i}, stack: {stack}, que: {que}, expecting: {expecting}")
         if i == "(":
             stack.append(i)
             expecting = True
@@ -28,6 +29,7 @@ def infix_to_rpn(expr: str) -> str:
                     que.append(stack.pop())
                 else:
                     stack.pop()
+                    break
             expecting = False
         elif i in ("+", "-", "*", "/", "^"):
             que, stack, expecting = operations(que, stack, i, expecting)
@@ -55,15 +57,19 @@ def operations(
         if stack and stack[-1] == "^" and i == "^":
             stack.append(i)
             expecting = True
+        elif stack and stack[-1] != "^" and i == "^":
+            stack.append(i)
+            expecting = True
         elif stack and stack[-1] in ("*", "/", "^") and i in ("+", "-"):
-            que.append(stack.pop())
+            while stack and stack[-1] in ("*", "/", "^", "+", "-"):
+                que.append(stack.pop())
             stack.append(i)
             expecting = True
         elif stack and stack[-1] in ("+", "-") and i in ("/", "*"):
             stack.append(i)
             expecting = True
         else:
-            if stack[-1] != "(":
+            if stack and stack[-1] != "(":
                 que.append(stack.pop())
             stack.append(i)
             expecting = True
@@ -127,6 +133,8 @@ if __name__ == "__main__":
         ("- - - ( -5 )", "-1 -1 -1 -5 * * *", 5.0),
         ("2.3 + 4.3", "2.3 4.3 +", 6.6),
         ("", "", 0.0),
+        ("2 + 3 * 4 ^ 2 - 5 / 2", "2 3 4 2 ^ * + 5 2 / -", 49.5),
+        ("3 + 4 * 2 / ( 1 - 5 ) ^ 2 ^ 3", "3 4 2 * 1 5 - 2 3 ^ ^ / +", 5),
     ]
 
     for expr, expected_rpn, expected_result in tests:
@@ -134,6 +142,7 @@ if __name__ == "__main__":
         result = evaluate_rpn(rpn)
 
         print(f"Expression: {expr}")
+        print(f"RPN: {rpn}")
         print(f"Expected RPN: {expected_rpn}")
         print(f"RPN is correct: {rpn == expected_rpn}")
         print(f"Result: {result}")
