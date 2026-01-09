@@ -98,17 +98,17 @@ def tic_tac_toe(game: list) -> int:
     """
     game = [tuple(map(str, i)) for i in game]
 
-    if game[0][0] == game[1][1] == game[2][2]:
+    if game[0][2] != "0" and game[0][0] == game[1][1] == game[2][2]:
         return int(game[0][0])
-    elif game[0][2] == game[1][1] == game[2][0]:
+    elif game[0][2] != "0" and game[0][2] == game[1][1] == game[2][0]:
         return int(game[0][2])
 
     for i in game:
-        if i[0] == i[1] == i[2]:
+        if i[0] != "0" and i[0] == i[1] == i[2]:
             return int(i[0])
 
     for i in zip(game[0], game[1], game[2]):
-        if i[0] == i[1] == i[2]:
+        if i[0] != "0" and i[0] == i[1] == i[2]:
             return int(i[0])
 
     return 0
