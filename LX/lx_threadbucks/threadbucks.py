@@ -38,6 +38,8 @@ class ThreadBucks:
             lock=self.cash_register
         )
 
+        self.barista_stats: list = []
+
     def add_order(self, order_number):
         """
         Add a new order to the queue.

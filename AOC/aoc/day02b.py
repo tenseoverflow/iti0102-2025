@@ -12,7 +12,10 @@ def invalid(listy: list[str]):
             y_str = str(y)
 
             for z in range(1, len(y_str) // 2 + 1):
-                piece = [y_str[0 + a : z + a] for a in range(0, len(y_str), z)]
+                for a in range(0, len(y_str), z):
+                    ben = 0 + a
+                    chen = z + a
+                    piece = [y_str[ben:chen]]  # noqa
 
                 if all(x == piece[0] for x in piece):
                     invalids.append(y)
