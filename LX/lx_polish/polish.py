@@ -105,7 +105,6 @@ def evaluate_rpn(expr: str) -> float:
 
 
 if __name__ == "__main__":
-    # sample test cases, format is (expression, expected_rpn, expected_result)
     tests = [
         ("2 + 3 + 4", "2 3 + 4 +", 9),
         ("2 - 3 - 4", "2 3 - 4 -", -5),
