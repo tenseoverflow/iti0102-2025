@@ -251,12 +251,11 @@ def add_result_to_student(
 
     Return the modified student object.
     """
-    sum_of_grades = (grades_count) * student.average_grade
-    new_avg = (sum_of_grades + new_grade) / (grades_count + 1)
+    new_credit = credit_points + student.credit_points
 
-    return Student(
-        student.name, round(new_avg, 3), student.credit_points + credit_points
-    )
+    new_avg = ((grades_count * student.average_grade) + new_grade) / (grades_count + 1)
+
+    return Student(student.name, round(new_avg, 3), new_credit)
 
 
 def get_ordered_students(students: list[Student]) -> list:
