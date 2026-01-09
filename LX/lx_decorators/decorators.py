@@ -258,13 +258,6 @@ def no_more_duck_typing_any(num, g: None):
     return str(num)
 
 
-@stopwatch
-def sleepy(num):
-    """A sleepy function for testing purposes."""
-    time.sleep(num)
-    return num
-
-
 if __name__ == "__main__":
     print(double_me(5))  # 10
     print(double_me("Hello"))  # HelloHello
@@ -321,5 +314,3 @@ if __name__ == "__main__":
         print("TypeError should be thrown, but wasn't.")
     except TypeError as e:
         print(e)  # Argument 'g' must be of type NoneType, but was 2 of type int
-
-    print(sleepy(0))
