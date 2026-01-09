@@ -129,12 +129,13 @@ def rainbows(field: str, lower=False) -> int:
     :param field: string to search rainbows from
     :return: number of rainbows in the string
     """
+    print(field[:7][::-1])
     if len(field) <= 7:
         if field.upper() == "RAINBOW" or field[::-1].upper() == "RAINBOW":
             return 1
         else:
             return 0
-    elif field[:7].upper() == "RAINBOW" or field[:7:-1].upper() == "RAINBOW":
+    elif field[:7].upper() == "RAINBOW" or field[:7].upper()[::-1] == "RAINBOW":
         return 1 + rainbows(field[7:])
     else:
         return 0 + rainbows(field[1:])
@@ -188,7 +189,7 @@ def create_student(name: str, grades: list, credit_points: int) -> Student:
     Round the average grade up to three decimal places.
     If the list of grades is empty, the average grade will be 0.
     """
-    avg_grade = round(sum(grades) / len(grades), 3)
+    avg_grade = round(sum(grades) / len(grades), 3) if len(grades) > 0 else 0
     return Student(name, avg_grade, credit_points)
 
 
@@ -199,6 +200,9 @@ def get_top_student_with_credit_points(students: list[Student], min_credit_point
     If there are no students with enough credit points, return None.
     If several students have the same average score, return the first.
     """
+    if not students:
+        return None
+
     maxy = max(students, key=lambda x: x.average_grade)
     return maxy if maxy.average_grade > min_credit_points else None
 
