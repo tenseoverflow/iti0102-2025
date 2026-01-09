@@ -340,6 +340,10 @@ class Hotel:
         If there is no available rooms, return None
         """
         dicty: dict[Room, int] = {}
+
+        if not self.get_available_rooms():
+            return None
+
         for i in sorted(self.get_available_rooms(), key=lambda x: x.get_number()):
             the_features = len([y for y in required_features if y in i.get_features()])
             dicty.update({i: the_features})
