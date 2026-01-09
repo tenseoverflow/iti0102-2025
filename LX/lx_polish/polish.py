@@ -74,6 +74,9 @@ def operations(
             stack.append(i)
             expecting = True
     else:
+        if stack and stack[-1] == "*":
+            que.append(stack.pop())
+
         stack.append(i)
         expecting = False
 
