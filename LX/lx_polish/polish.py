@@ -128,7 +128,6 @@ if __name__ == "__main__":
         result = evaluate_rpn(rpn)
 
         print(f"Expression: {expr}")
-        print(f"RPN: {rpn}")
         print(f"Expected RPN: {expected_rpn}")
         print(f"RPN is correct: {rpn == expected_rpn}")
         print(f"Result: {result}")
