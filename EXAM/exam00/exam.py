@@ -130,14 +130,14 @@ def rainbows(field: str, lower=False) -> int:
     :return: number of rainbows in the string
     """
     if len(field) <= 7:
-        if field.upper == "RAINBOW" or field[::-1].upper() == "RAINBOW":
+        if field.upper() == "RAINBOW" or field[::-1].upper() == "RAINBOW":
             return 1
         else:
             return 0
-    elif field[:8].upper == "RAINBOW" or field[:8:-1].upper() == "RAINBOW":
-        return 1 + rainbows(field[8:])
+    elif field[:7].upper() == "RAINBOW" or field[:7:-1].upper() == "RAINBOW":
+        return 1 + rainbows(field[7:])
     else:
-        return 0 + rainbows(field[8:])
+        return 0 + rainbows(field[7:])
 
 
 def longest_substring(text: str) -> str:
