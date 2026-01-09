@@ -159,10 +159,10 @@ def longest_substring(text: str) -> str:
     '' -> ''
     """
     substrings = []
-    for i in text:
-        subby = i
-        indexy = text.index(i) + 1
-        for y in text[indexy:]:
+    for i in range(len(text)):
+        subby = text[i]
+        index = i + 1
+        for y in text[index:]:
             if y.lower() in list(map(lambda x: x.lower(), subby)):
                 break
             subby += y
@@ -427,3 +427,6 @@ if __name__ == "__main__":
     assert hotel.get_most_profitable_feature() == "tv"
 
     # TODO: try to add a room so that two or more features have the same profit
+
+    print(longest_substring("abccba"))
+    print(longest_substring("pjadttvzmgmloiebnbsnfzgjefssacvhhvhipwrdflcmyyzlv"))
