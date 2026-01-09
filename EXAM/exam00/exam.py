@@ -310,6 +310,7 @@ class Room:
         return self.number
 
     def set_booked(self):
+        """Brp."""
         self.__booked = True
 
     # def __hash__(self) -> int:
@@ -352,7 +353,7 @@ class Hotel:
             return None
 
         for i in sorted(self.get_available_rooms(), key=lambda x: x.get_number()):
-            the_features = len([y for y in required_features if y in i.get_features()])
+            the_features = len({y for y in required_features if y in i.get_features()})
             dicty.update({i: the_features})
 
         if not dicty:
