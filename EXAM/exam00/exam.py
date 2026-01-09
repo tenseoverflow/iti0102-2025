@@ -309,6 +309,9 @@ class Room:
         """Return the room number."""
         return self.number
 
+    def set_booked(self):
+        self.__booked = True
+
     # def __hash__(self) -> int:
     #     return hash((self.number, self.price, self.__booked, self.__features))
 
@@ -357,6 +360,7 @@ class Hotel:
         else:
             findy = max(dicty, key=lambda x: dicty[x])
             self.__booked_rooms.append(findy)
+            findy.set_booked()
             return findy
 
     def get_available_rooms(self) -> list:
