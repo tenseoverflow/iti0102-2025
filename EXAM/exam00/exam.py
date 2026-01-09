@@ -202,11 +202,12 @@ def get_top_student_with_credit_points(students: list[Student], min_credit_point
     If there are no students with enough credit points, return None.
     If several students have the same average score, return the first.
     """
-    if not students:
+    filtered = list(filter(lambda x: x.credit_points >= min_credit_points, students))
+    if not filtered:
         return None
 
     maxy = max(
-        filter(lambda x: x.credit_points >= min_credit_points, students),
+        filtered,
         key=lambda x: x.average_grade,
     )
     return maxy if maxy else None
