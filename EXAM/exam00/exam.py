@@ -137,7 +137,7 @@ def rainbows(field: str, lower=False) -> int:
     elif field[:7].upper() == "RAINBOW" or field[:7:-1].upper() == "RAINBOW":
         return 1 + rainbows(field[7:])
     else:
-        return 0 + rainbows(field[7:])
+        return 0 + rainbows(field[1:])
 
 
 def longest_substring(text: str) -> str:
