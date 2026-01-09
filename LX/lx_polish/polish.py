@@ -52,10 +52,10 @@ def operations(
     elif (
         len(que) > 1 and que[-1].lstrip("-").isdigit() and que[-2].lstrip("-").isdigit()
     ):
-        if stack and stack[-1] == "^":
+        if stack and stack[-1] == "^" and i == "^":
             stack.append(i)
             expecting = True
-        elif stack and stack[-1] in ("*", "/") and i in ("+", "-"):
+        elif stack and stack[-1] in ("*", "/", "^") and i in ("+", "-"):
             que.append(stack.pop())
             stack.append(i)
             expecting = True
