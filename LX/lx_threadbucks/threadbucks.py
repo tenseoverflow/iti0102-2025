@@ -23,11 +23,6 @@ class ThreadBucks:
 
         self.end: threading.Event = threading.Event()
 
-        self.baristas: list[threading.Thread] = [
-            threading.Thread(target=self.barista_work(), name=f"Barista-{i + 1}")
-            for i in range(barista_count)
-        ]
-
         self.completed: dict[str, list] = {
             f"Barista-{i + 1}": [] for i in range(barista_count)
         }
@@ -38,7 +33,9 @@ class ThreadBucks:
             lock=self.cash_register
         )
 
-        self.barista_stats: list = []
+        self.baristas: dict[str, int] = {
+            f"Barista-{i + 1}": 0 for i in range(barista_count)
+        }
 
     def add_order(self, order_number):
         """
