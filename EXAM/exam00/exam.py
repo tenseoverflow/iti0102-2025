@@ -129,7 +129,6 @@ def rainbows(field: str, lower=False) -> int:
     :param field: string to search rainbows from
     :return: number of rainbows in the string
     """
-    print(field[:7][::-1])
     if len(field) <= 7:
         if field.upper() == "RAINBOW" or field[::-1].upper() == "RAINBOW":
             return 1
@@ -164,10 +163,13 @@ def longest_substring(text: str) -> str:
         subby = i
         indexy = text.index(i) + 1
         for y in text[indexy:]:
-            if i == y:
+            if y.lower() in subby:
                 break
             subby += y
         substrings.append(subby)
+
+    if not substrings:
+        return ""
 
     return max(substrings, key=lambda x: len(x))
 
