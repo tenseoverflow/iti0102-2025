@@ -264,10 +264,8 @@ def get_ordered_students(students: list[Student]) -> list:
     credit points (higher first), average_grade (higher first), name (a to z).
     """
     return sorted(
-        sorted(
-            students, key=lambda x: (x.credit_points, x.average_grade), reverse=True
-        ),
-        key=lambda y: y.name,
+        students,
+        key=lambda x: (-x.credit_points, -x.average_grade, x.name),
     )
 
 
@@ -425,30 +423,20 @@ class Hotel:
 
 
 if __name__ == "__main__":
-    hotel = Hotel()
-    room1 = Room(1, 100)
-    room1.add_feature("avc")
-    room1.add_feature("tv")
-    room1.add_feature("bed")
-    room2 = Room(2, 200)
-    room2.add_feature("avc")
-    room2.add_feature("tv")
-    room2.add_feature("sauna")
-    hotel.add_room(room1)
-    hotel.add_room(room2)
-    # TODO: try to add room with existing number, try to add existing feature to room
-    hotel.get_rooms()
-    hotel.get_booked_rooms()
+    student1 = create_student("hi", [5, 5, 4], 20)
+    print(student1.average_grade)
+    student2 = create_student("besh", [1, 5], 40)
+    print(student2.average_grade)
+    student3 = create_student("absy", [1, 5], 40)
 
-    hotel.book_room(["tv", "president"])
-    hotel.get_available_rooms()
-    hotel.get_booked_rooms()
+    new_student = add_result_to_student(student1, 3, 5, 20)
+    print(new_student.average_grade)
 
-    hotel.book_room([])
-    hotel.get_available_rooms()
-
-    print(hotel.get_feature_profits())
-    print(hotel.get_most_profitable_feature())
-    assert hotel.get_most_profitable_feature() == "tv"
-
-    # TODO: try to add a room so that two or more features have the same profit
+    print(
+        list(
+            map(
+                lambda x: x.name,
+                get_ordered_students([student1, student2, new_student, student3]),
+            )
+        )
+    )
