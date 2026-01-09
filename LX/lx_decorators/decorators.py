@@ -34,11 +34,11 @@ def stopwatch(func):
     """
 
     def wrapper(*args, **kwargs):
-        time_start = time.time()
+        time_start = time.perf_counter()
         result = func(*args, **kwargs)
-        time_stop = time.time()
+        time_stop = time.perf_counter()
         timey = time_stop - time_start
-        print(f"It took {timey} seconds for {func.__name__} to run.")
+        print(f"It took {timey} seconds for {func.__name__} to run.\n")
         return result
 
     return wrapper
@@ -258,6 +258,13 @@ def no_more_duck_typing_any(num, g: None):
     return str(num)
 
 
+@stopwatch
+def sleepy(num):
+    """A sleepy function for testing purposes."""
+    time.sleep(num)
+    return num
+
+
 if __name__ == "__main__":
     print(double_me(5))  # 10
     print(double_me("Hello"))  # HelloHello
@@ -314,3 +321,5 @@ if __name__ == "__main__":
         print("TypeError should be thrown, but wasn't.")
     except TypeError as e:
         print(e)  # Argument 'g' must be of type NoneType, but was 2 of type int
+
+    print(sleepy(0))
