@@ -39,10 +39,10 @@ def close_far(a: int, b: int, c: int) -> bool:
     close_far(1, 2, 3) => False
     close_far(4, 1, 3) => True
     """
-    if abs(b - c) > 2:
-        if c - a in (0, 1):
+    if abs(b - c) > 1:
+        if abs(c - a) in (0, 1):
             return True
-        elif b - a in (0, 1):
+        elif abs(b - a) in (0, 1):
             return True
 
     return False
