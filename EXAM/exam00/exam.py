@@ -192,11 +192,11 @@ def create_student(name: str, grades: list, credit_points: int) -> Student:
     If the list of grades is empty, the average grade will be 0.
     """
     if len(grades) > 0:
-        avg_grade = round(sum(grades) / len(grades), 3)
+        avg_grade = sum(grades) / len(grades)
     else:
         avg_grade = 0
 
-    return Student(name, avg_grade, credit_points)
+    return Student(name, round(avg_grade, 3), credit_points)
 
 
 def get_top_student_with_credit_points(students: list[Student], min_credit_points: int):
@@ -254,6 +254,8 @@ def add_result_to_student(
     new_credit = credit_points + student.credit_points
 
     new_avg = ((grades_count * student.average_grade) + new_grade) / (grades_count + 1)
+
+    student = Student(student.name, round(new_avg, 3), new_credit)
 
     return Student(student.name, round(new_avg, 3), new_credit)
 
