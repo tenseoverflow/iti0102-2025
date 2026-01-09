@@ -205,8 +205,11 @@ def get_top_student_with_credit_points(students: list[Student], min_credit_point
     if not students:
         return None
 
-    maxy = max(students, key=lambda x: x.average_grade)
-    return maxy if maxy.average_grade > min_credit_points else None
+    maxy = max(
+        filter(lambda x: x.credit_points >= min_credit_points, students),
+        key=lambda x: x.average_grade,
+    )
+    return maxy if maxy else None
 
 
 def add_result_to_student(
