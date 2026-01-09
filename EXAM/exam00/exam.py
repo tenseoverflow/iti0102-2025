@@ -249,7 +249,7 @@ def add_result_to_student(
     sum_of_grades = grades_count * student.average_grade
     new_avg = (sum_of_grades + new_grade) / (grades_count + 1)
 
-    return Student(student.name, new_avg, credit_points)
+    return Student(student.name, round(new_avg, 3), credit_points)
 
 
 def get_ordered_students(students: list[Student]) -> list:
@@ -259,7 +259,10 @@ def get_ordered_students(students: list[Student]) -> list:
     credit points (higher first), average_grade (higher first), name (a to z).
     """
     return sorted(
-        students, key=lambda x: (x.credit_points, x.average_grade, x.name), reverse=True
+        sorted(
+            students, key=lambda x: (x.credit_points, x.average_grade), reverse=True
+        ),
+        key=lambda y: y.name,
     )
 
 
