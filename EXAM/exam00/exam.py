@@ -251,8 +251,8 @@ def add_result_to_student(
 
     Return the modified student object.
     """
-    sum_of_grades = grades_count * student.average_grade
-    new_avg = (sum_of_grades + new_grade) / (grades_count + 1)
+    sum_of_grades = (grades_count - 1) * student.average_grade
+    new_avg = (sum_of_grades + new_grade) / (grades_count)
 
     return Student(student.name, round(new_avg, 3), credit_points)
 
