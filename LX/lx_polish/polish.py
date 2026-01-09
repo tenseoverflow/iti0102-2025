@@ -30,32 +30,7 @@ def infix_to_rpn(expr: str) -> str:
                     stack.pop()
             expecting = False
         elif i in ("+", "-", "*", "/", "^"):
-            if i == "-" and expecting:
-                que.append("-1")
-                stack.append("*")
-            elif (
-                len(que) > 1
-                and que[-1].lstrip("-").isdigit()
-                and que[-2].lstrip("-").isdigit()
-            ):
-                if stack and stack[-1] in ("*", "/") and i in ("+", "-"):
-                    que.append(stack.pop())
-                    stack.append(i)
-                    expecting = True
-                elif stack and stack[-1] in ("+", "-") and i in ("/", "*"):
-                    stack.append(i)
-                    expecting = True
-                elif stack and stack[-1] == "^":
-                    stack.append(i)
-                    expecting = True
-                else:
-                    if stack[-1] != "(":
-                        que.append(stack.pop())
-                    stack.append(i)
-                    expecting = True
-            else:
-                stack.append(i)
-                expecting = False
+            que, stack, expecting = operations(que, stack, i, expecting)
         else:
             que.append(i)
             expecting = False
@@ -65,6 +40,38 @@ def infix_to_rpn(expr: str) -> str:
             que.append(i)
 
     return " ".join(list(que))
+
+
+def operations(
+    que: deque, stack: deque, i: str, expecting: bool
+) -> tuple[deque, deque, bool]:
+    """Operations."""
+    if i == "-" and expecting:
+        que.append("-1")
+        stack.append("*")
+    elif (
+        len(que) > 1 and que[-1].lstrip("-").isdigit() and que[-2].lstrip("-").isdigit()
+    ):
+        if stack and stack[-1] == "^":
+            stack.append(i)
+            expecting = True
+        elif stack and stack[-1] in ("*", "/") and i in ("+", "-"):
+            que.append(stack.pop())
+            stack.append(i)
+            expecting = True
+        elif stack and stack[-1] in ("+", "-") and i in ("/", "*"):
+            stack.append(i)
+            expecting = True
+        else:
+            if stack[-1] != "(":
+                que.append(stack.pop())
+            stack.append(i)
+            expecting = True
+    else:
+        stack.append(i)
+        expecting = False
+
+    return (que, stack, expecting)
 
 
 def evaluate_rpn(expr: str) -> float:
