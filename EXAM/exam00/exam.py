@@ -298,8 +298,8 @@ class Room:
         """Return the room number."""
         return self.__number
 
-    def __hash__(self) -> int:
-        return hash((self.__number, self.__price, self.__booked, self.__features))
+    # def __hash__(self) -> int:
+    #     return hash((self.__number, self.__price, self.__booked, self.__features))
 
 
 class Hotel:
@@ -317,7 +317,7 @@ class Hotel:
         If a room with the given number already exists, do not add a room and return False.
         Otherwise add the room to hotel and return True.
         """
-        if room.__number in list(map(lambda x: x.__number, self.__rooms)):
+        if room.get_number() in list(map(lambda x: x.get_number(), self.__rooms)):
             return False
 
         self.__rooms.append(room)
@@ -332,15 +332,15 @@ class Hotel:
         If there are several with the same amount of matching features, return the one with the smallest room number.
         If there is no available rooms, return None
         """
-        dicty: dict[int, Room] = {}
-        for i in sorted(self.__rooms, key=lambda x: x.get_number()):
+        dicty: dict[Room, int] = {}
+        for i in sorted(self.get_available_rooms(), key=lambda x: x.get_number()):
             the_features = len([y for y in required_features if y in i.get_features()])
-            dicty.update({the_features: i})
+            dicty.update({i: the_features})
 
         if not dicty:
             return None
         else:
-            findy = dicty[max(dicty)]
+            findy = max(dicty, key=lambda x: dicty[x])
             self.__booked_rooms.append(findy)
             return findy
 
@@ -394,7 +394,7 @@ class Hotel:
         If there are several with the same max value, return the feature which is alphabetically lower (a < z)
         If there are no features booked, return None.
         """
-        alpha_sorted = sorted(self.get_feature_profits())
+        alpha_sorted = self.get_feature_profits()
 
         if not alpha_sorted:
             return None
