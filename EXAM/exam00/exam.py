@@ -70,7 +70,7 @@ def get_names_from_results(results_string: str, min_result: int) -> list:
     names: list[str] = []
     for i in results:
         i = i.split(" ")
-        if float(i[-1]) >= min_result:
+        if i[-1].isdigit() and int(i[-1]) >= min_result:
             names.append(" ".join(i[:-1]))
 
     return list(filter(lambda x: x != "", names))
