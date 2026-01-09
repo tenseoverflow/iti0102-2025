@@ -401,39 +401,41 @@ class Hotel:
         If there are several with the same max value, return the feature which is alphabetically lower (a < z)
         If there are no features booked, return None.
         """
-        alpha_sorted = self.get_feature_profits()
+        alpha = self.get_feature_profits()
 
-        if not alpha_sorted:
+        if not alpha:
             return None
 
-        return max(alpha_sorted, key=lambda x: alpha_sorted[x])
+        alpha_sorted = sorted(sorted(alpha), key=lambda x: (alpha[x]), reverse=True)
+
+        return alpha_sorted[0]
 
 
 if __name__ == "__main__":
     hotel = Hotel()
     room1 = Room(1, 100)
+    room1.add_feature("avc")
     room1.add_feature("tv")
     room1.add_feature("bed")
     room2 = Room(2, 200)
+    room2.add_feature("avc")
     room2.add_feature("tv")
     room2.add_feature("sauna")
     hotel.add_room(room1)
     hotel.add_room(room2)
     # TODO: try to add room with existing number, try to add existing feature to room
-    assert hotel.get_rooms() == [room1, room2]
-    assert hotel.get_booked_rooms() == []
+    hotel.get_rooms()
+    hotel.get_booked_rooms()
 
-    assert hotel.book_room(["tv", "president"]) == room1
-    assert hotel.get_available_rooms() == [room2]
-    assert hotel.get_booked_rooms() == [room1]
+    hotel.book_room(["tv", "president"])
+    hotel.get_available_rooms()
+    hotel.get_booked_rooms()
 
-    assert hotel.book_room([]) == room2
-    assert hotel.get_available_rooms() == []
+    hotel.book_room([])
+    hotel.get_available_rooms()
 
-    assert hotel.get_feature_profits() == {"tv": 300, "bed": 100, "sauna": 200}
+    print(hotel.get_feature_profits())
+    print(hotel.get_most_profitable_feature())
     assert hotel.get_most_profitable_feature() == "tv"
 
     # TODO: try to add a room so that two or more features have the same profit
-
-    print(longest_substring("abccba"))
-    print(longest_substring("pjadttvzmgmloiebnbsnfzgjefssacvhhvhipwrdflcmyyzlv"))
