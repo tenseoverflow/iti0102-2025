@@ -257,7 +257,7 @@ def add_result_to_student(
 
     student = Student(student.name, round(new_avg, 3), new_credit)
 
-    return Student(student.name, round(new_avg, 3), new_credit)
+    return student
 
 
 def get_ordered_students(students: list[Student]) -> list:
